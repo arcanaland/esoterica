@@ -16,6 +16,7 @@ path = [
   "justfile",
   "tools/**",
   "sources/*/build.py",
+  "sources/*/fetch.py",
   "sources/*/mapping.toml",
   "sources/*/drops.toml",
   "packages/*/src/**",
@@ -31,6 +32,12 @@ path = "sources/mcelroy/input/**"
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2014 Mark McElroy"
 SPDX-License-Identifier = "LicenseRef-McElroy-Uncopyright"
+
+[[annotations]]
+path = "sources/waite/input/**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "Wikisource contributors"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
 
 # Derived work
 [[annotations]]

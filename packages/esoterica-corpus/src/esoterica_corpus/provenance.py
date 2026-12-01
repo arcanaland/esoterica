@@ -7,9 +7,7 @@ import platform
 import unicodedata
 from typing import Any
 
-# TODO: let's change it to this
-# NOTE = "Provenance for the companion esoterica pack."
-NOTE = "Provenance for the built file beside this one."
+NOTE = "Provenance for the companion esoterica pack."
 
 
 def output_table(output_name: str, output_text: str) -> dict[str, str]:
