@@ -1,12 +1,4 @@
-"""A mechanical check that a supplied source's TOML carries none of its input
-
-Every key and string value in SOURCE.toml, mapping.toml and drops.toml is
-normalized like the canonical text. One that is MIN_LENGTH characters or longer
-and occurs in that text fails. A failure names where, never what.
-
-It doesn't catch paraphrase, text split into strings shorter than MIN_LENGTH,
-or anything while the input is absent.
-"""
+"""Verify that the input TOML doesn't have strings from the input text"""
 
 from __future__ import annotations
 
@@ -19,12 +11,11 @@ from typing import Any
 
 from esoterica_corpus.manifest import read_toml
 
-# A corpus constant, so a source can't loosen its own gate
 MIN_LENGTH = 40
 
 FILES = ("SOURCE.toml", "mapping.toml", "drops.toml")
 
-# Bibliographic facts, exempt by where they are rather than how long
+# Bibliographic facts
 EXEMPT = (("work", "title"), ("work", "*", "title"), ("license", "attribution_requested"))
 
 
