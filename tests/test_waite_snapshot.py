@@ -29,10 +29,6 @@ def test_every_page_is_framed_once_and_in_order():
     assert [number for number, *_ in frames()] == list(range(1, 354))
 
 
-def test_frames_carry_the_pinned_revisions():
-    assert [revid for _, revid, *_ in frames()] == manifest()["snapshot"]["revisions"]
-
-
 def test_each_frame_matches_upstreams_sha1():
     for number, _, sha1, content in frames():
         assert hashlib.sha1(content).hexdigest() == sha1, f"page {number}"

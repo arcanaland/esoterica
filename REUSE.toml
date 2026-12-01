@@ -16,7 +16,6 @@ path = [
   "justfile",
   "tools/**",
   "sources/*/build.py",
-  "sources/*/fetch.py",
   "sources/*/mapping.toml",
   "sources/*/drops.toml",
   "packages/*/src/**",
