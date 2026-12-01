@@ -203,6 +203,4 @@ def test_vendored_provenance_reproduces_mcelroy_s_shape():
         output_text=(MCELROY / "dist" / name).read_text(encoding="utf-8"),
         counts=committed["counts"],
     )
-    # McElroy's dist/ predates the current note, which changes at its next release
-    expected = committed_text.replace(committed["note"], provenance.NOTE, 1)
-    assert dumps(record) == expected
+    assert dumps(record) == committed_text

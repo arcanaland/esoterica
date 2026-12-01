@@ -18,6 +18,8 @@ path = [
   "sources/*/build.py",
   "sources/*/mapping.toml",
   "sources/*/drops.toml",
+  "sources/*/pyproject.toml",
+  "sources/*/src/**",
   "packages/*/src/**",
   "tests/**",
 ]

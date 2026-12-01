@@ -32,8 +32,8 @@ def test_mcelroy_drops_load():
 
 def test_mcelroy_mapping_loads():
     mapping = load_mapping(MCELROY / "mapping.toml")
-    assert mapping.build is None
-    assert mapping.expected is None
+    assert mapping.build is not None and mapping.build.parser == "mcelroy"
+    assert mapping.expected and mapping.expected["cards"] == 78
     assert "structure" in mapping.raw
 
 

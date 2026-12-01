@@ -1,8 +1,8 @@
 schema = 1
-note = "Provenance for the built file beside this one."
+note = "Provenance for the companion esoterica pack."
 
 [build]
-builder = "sources/mcelroy/build.py"
+builder = "esoterica-corpus"
 identifier = "land.arcana/esoterica/mcelroy-a-guide-to-tarot-card-meanings-2014"
 
 [input]
@@ -17,24 +17,34 @@ sha256 = "5db0519a3d737a97ea4f1ce17e50ab082d340b94d1062d11c29aa1b5fbe5d60c"
 [counts]
 lines = 2658
 cards = 78
-majors = 22
-minors = 56
-keywords = 78
-light = 78
-shadow = 78
-advice = 468
-symbols = 279
-marseille_image = 52
-questions = 234
-notes = 3
-archetype = 22
-hebrew = 22
-numbers = 22
-planetary = 22
-mythical_spiritual = 22
-numerology = 40
-astrology = 40
-affirmation = 56
-personality = 16
-elemental = 16
-story = 78
+groups = 8
+"passages.keywords" = 78
+"passages.light" = 78
+"passages.shadow" = 78
+"passages.story" = 78
+"passages.questions" = 78
+"passages.advice.*" = 468
+"passages.affirmation" = 56
+"passages.x_marseille_image" = 52
+"passages.x_mythical_spiritual" = 22
+"passages.personality" = 16
+"passages.text" = 4
+"passages.theme" = 4
+"passages.x_note" = 3
+"passages.x_suit_cards" = 1
+"symbols.*" = 558
+"correspondences.number" = 62
+"correspondences.x_numerology" = 62
+"correspondences.astrology" = 40
+"correspondences.archetype" = 22
+"correspondences.hebrew_letter" = 22
+"correspondences.hebrew_letter_meaning" = 22
+"correspondences.hebrew_letter_value" = 22
+"correspondences.x_elemental_dignity" = 16
+"correspondences.zodiac" = 12
+"correspondences.element" = 8
+"correspondences.planet" = 8
+"correspondences.color" = 4
+"correspondences.direction" = 4
+"correspondences.season" = 4
+"correspondences.x_hebrew_letter_alt" = 4
