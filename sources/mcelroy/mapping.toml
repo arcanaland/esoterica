@@ -8,9 +8,6 @@ parser = "mcelroy"
 # ---------------------------------------------------------------------------
 # [meta]
 # ---------------------------------------------------------------------------
-# The built file's [meta], in its order. The pipeline inserts identifier, from
-# SOURCE.toml, after schema_version. name, author, license, attribution and
-# [meta.work] repeat SOURCE.toml's [work] and [license].
 
 [meta]
 schema_version = "1.0"
@@ -32,7 +29,6 @@ attribution = "Divinatory Meanings by Mark McElroy (http://www.TarotTools.com)"
 redistribution = "full"
 derivation = "full"
 
-# SOURCE.toml's [work.prior_publication]
 [meta.work]
 name = "Absolute Beginner’s Guide to Tarot"
 type = "book"
@@ -44,8 +40,7 @@ url = "https://www.informit.com/store/absolute-beginners-guide-to-tarot-97807897
 # ---------------------------------------------------------------------------
 # [expected]
 # ---------------------------------------------------------------------------
-# Counts the built file must reproduce. cards and groups count tables; every
-# other key counts leaves, and a trailing * matches one or more segments.
+# These are the expected counts for the final artifact.
 
 [expected]
 cards = 78
