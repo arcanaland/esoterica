@@ -44,12 +44,6 @@ def test_discovery_without_arguments_finds_mcelroy():
     assert f"ok   sources/mcelroy  {MCELROY_SHA}" in result.output
 
 
-def test_building_mcelroy_fails_clearly_until_its_parser_exists():
-    result = run("build", "sources/mcelroy")
-    assert result.exit_code == 1
-    assert "FAIL sources/mcelroy: mapping.toml has no [build].parser" in result.output
-
-
 def test_an_unregistered_parser_is_named(source_copy):
     directory = source_copy("vendored")
     mapping = directory / "mapping.toml"

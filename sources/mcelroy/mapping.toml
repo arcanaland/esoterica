@@ -2,25 +2,90 @@
 
 schema = 1
 
+[build]
+parser = "mcelroy"
+
 # ---------------------------------------------------------------------------
 # [meta]
 # ---------------------------------------------------------------------------
+# The built file's [meta], in its order. The pipeline inserts identifier, from
+# SOURCE.toml, after schema_version. name, author, license, attribution and
+# [meta.work] repeat SOURCE.toml's [work] and [license].
 
 [meta]
 schema_version = "1.0"
+name = "A Guide to Tarot Card Meanings"
 type = "book"
-version = "1.2"
+author = "Mark McElroy"
 relation = "transcribes"
 # The book states its seating in its own text, under Trumps 8 and 11 (x_note):
 # Strength is 8 and Justice is 11, as in the Rider-Waite-Smith tradition.
 related = [
   { rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" },
 ]
+license = "LicenseRef-McElroy-Uncopyright"
+version = "1.2"
 # The citation dates the 2014 edition this file transcribes
 citation = "McElroy, Mark. 2014. A Guide to Tarot Card Meanings. Based on material previously published as The Absolute Beginner’s Guide to Tarot (Que Books). http://www.TarotTools.com."
 default_language = "en"
+attribution = "Divinatory Meanings by Mark McElroy (http://www.TarotTools.com)"
 redistribution = "full"
 derivation = "full"
+
+# SOURCE.toml's [work.prior_publication]
+[meta.work]
+name = "Absolute Beginner’s Guide to Tarot"
+type = "book"
+publisher = "Que"
+published_date = "2006"
+isbn = "978-0-7897-3515-7"
+url = "https://www.informit.com/store/absolute-beginners-guide-to-tarot-9780789735157"
+
+# ---------------------------------------------------------------------------
+# [expected]
+# ---------------------------------------------------------------------------
+# Counts the built file must reproduce. cards and groups count tables; every
+# other key counts leaves, and a trailing * matches one or more segments.
+
+[expected]
+cards = 78
+groups = 8
+
+"passages.keywords" = 78
+"passages.light" = 78
+"passages.shadow" = 78
+"passages.story" = 78
+# One leaf per card. The list holds 234 questions.
+"passages.questions" = 78
+# Six per card
+"passages.advice.*" = 468
+"passages.affirmation" = 56
+"passages.x_marseille_image" = 52
+"passages.x_mythical_spiritual" = 22
+"passages.personality" = 16
+"passages.text" = 4
+"passages.theme" = 4
+"passages.x_note" = 3
+"passages.x_suit_cards" = 1
+
+# Two leaves per symbol (label, text), so 279 symbols
+"symbols.*" = 558
+
+"correspondences.number" = 62
+"correspondences.x_numerology" = 62
+"correspondences.astrology" = 40
+"correspondences.archetype" = 22
+"correspondences.hebrew_letter" = 22
+"correspondences.hebrew_letter_meaning" = 22
+"correspondences.hebrew_letter_value" = 22
+"correspondences.x_elemental_dignity" = 16
+"correspondences.zodiac" = 12
+"correspondences.element" = 8
+"correspondences.planet" = 8
+"correspondences.color" = 4
+"correspondences.direction" = 4
+"correspondences.season" = 4
+"correspondences.x_hebrew_letter_alt" = 4
 
 # ---------------------------------------------------------------------------
 # Output
@@ -184,6 +249,7 @@ label_separators = ["."]
 # "The Marseilles Image." describes a whole composition on every numbered minor
 # and could never be pointed at on an RWS card, so it is not a symbol.
 [symbols.passages]
+# tally is read only by build.py
 "The Marseilles Image." = { target = "passages.x_marseille_image", tally = "marseille_image" }
 
 
