@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import shutil
 from pathlib import Path
 
 import pytest
@@ -173,3 +174,49 @@ def test_coverage_fails_on_an_unclaimed_line(source_copy):
 def test_validate_delegates_to_the_spec_validator():
     result = run("validate", str(FIXTURES / "vendored/dist/fixture-vendored.toml"))
     assert result.exit_code == 0, result.output
+
+
+# ---------------------------------------------------------------------------
+# Input-only sources: an input vendored, nothing built from it yet
+# ---------------------------------------------------------------------------
+
+
+@pytest.fixture
+def input_only(source_copy) -> Path:
+    directory = source_copy("vendored")
+    (directory / "mapping.toml").unlink()
+    (directory / "drops.toml").unlink()
+    shutil.rmtree(directory / "dist")
+    return directory
+
+
+@pytest.mark.parametrize("command", [["check"], ["build"], ["build", "--check"], ["coverage"]])
+def test_an_input_only_source_is_skipped(input_only, command):
+    result = run(*command, str(input_only))
+    assert result.exit_code == 0, result.output
+    assert f"skip {input_only}: input only, no mapping.toml" in result.output
+    assert not (input_only / "dist").exists()
+
+
+def test_check_still_verifies_an_input_only_source_s_input(input_only):
+    result = run("check", str(input_only))
+    assert result.output.startswith(f"ok   {input_only}  ")
+
+
+def test_verify_input_fails_on_an_input_only_source_s_changed_input(input_only):
+    (path,) = (input_only / "input").iterdir()
+    path.write_bytes(path.read_bytes() + b"x")
+    result = run("verify-input", str(input_only))
+    assert result.exit_code == 1
+    assert result.output.startswith(f"FAIL {input_only}")
+
+
+@pytest.mark.parametrize("command", [["check"], ["build", "--check"], ["coverage"]])
+def test_a_built_source_without_its_mapping_fails(source_copy, command):
+    directory = source_copy("vendored")
+    (directory / "mapping.toml").unlink()
+    result = run(*command, str(directory))
+    assert result.exit_code == 1
+    assert "dist/ holds" in result.output
+    assert "but there is no mapping.toml" in result.output
+    assert "skip" not in result.output

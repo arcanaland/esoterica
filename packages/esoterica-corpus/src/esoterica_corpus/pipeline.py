@@ -91,6 +91,20 @@ class Built:
         return hashlib.sha256(self.output_text.encode("utf-8")).hexdigest()
 
 
+def input_only(source: Source) -> bool:
+    """True for a source whose input is vendored and nothing is built from it yet.
+
+    A source with no mapping.toml but a built file in dist/ is an error, not input-only,
+    so a missing mapping can't turn every build gate into a skip.
+    """
+    if (source.directory / "mapping.toml").is_file():
+        return False
+    built = sorted(p.name for p in (source.directory / "dist").glob("*.toml"))
+    if built:
+        raise BuildError(f"dist/ holds {', '.join(built)}, but there is no mapping.toml")
+    return True
+
+
 def parse(source: Source, loaded: Loaded) -> Parsed:
     mapping = load_mapping(source.directory / "mapping.toml")
     if mapping.build is None:

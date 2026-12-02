@@ -244,8 +244,7 @@ label_separators = ["."]
 # "The Marseilles Image." describes a whole composition on every numbered minor
 # and could never be pointed at on an RWS card, so it is not a symbol.
 [symbols.passages]
-# tally is read only by build.py
-"The Marseilles Image." = { target = "passages.x_marseille_image", tally = "marseille_image" }
+"The Marseilles Image." = { target = "passages.x_marseille_image" }
 
 
 # ---------------------------------------------------------------------------

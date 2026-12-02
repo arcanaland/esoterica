@@ -1,28 +1,15 @@
-#!/usr/bin/env -S uv run --script
-# /// script
-# requires-python = ">=3.14"
-# dependencies = []
-# ///
 """Check that one source is releasable under a given version
 
-release_check.py <source> <version>                report every problem
-release_check.py <source> <version> --assets       print the asset paths, one per line
-release_check.py <source> <version> --identifier   print [meta].identifier
-
 The version is the one a tag claims. It is checked against the built document's
-[meta].version.
-
---require-tag (for CI): check that <source>/v<version> is an annotated tag
+[meta].version. A source is named by the tag's prefix, sources/<source>/.
 """
 
 from __future__ import annotations
 
 import subprocess
-import sys
 import tomllib
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
 SIDECAR = "PROVENANCE.toml"
 
 
@@ -133,42 +120,3 @@ def assets(repo_root: Path, source: str) -> list[Path]:
         paths.append(repo_root / license_file)
 
     return paths
-
-
-def main(argv: list[str]) -> int:
-    flags = {arg for arg in argv if arg.startswith("--")}
-    positional = [arg for arg in argv if not arg.startswith("--")]
-
-    unknown = flags - {"--assets", "--identifier", "--require-tag"}
-    if unknown or len(positional) != 2:
-        print(__doc__.strip().splitlines()[0], file=sys.stderr)
-        print(
-            "usage: release_check.py <source> <version> "
-            "[--assets] [--identifier] [--require-tag]",
-            file=sys.stderr,
-        )
-        return 2
-
-    source, version = positional
-
-    found = problems(REPO_ROOT, source, version, require_tag="--require-tag" in flags)
-    if found:
-        for problem in found:
-            print(f"FAIL release_check {source} {version}: {problem}", file=sys.stderr)
-        return 1
-
-    if "--assets" in flags:
-        for path in assets(REPO_ROOT, source):
-            print(path.relative_to(REPO_ROOT))
-        return 0
-
-    if "--identifier" in flags:
-        print(identifier(REPO_ROOT, source))
-        return 0
-
-    print(f"ok   release_check: {tag_name(source, version)} may be released")
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))

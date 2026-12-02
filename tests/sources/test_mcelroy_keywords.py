@@ -2,33 +2,31 @@
 
 from __future__ import annotations
 
-import importlib.util
 import tomllib
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
-SOURCE = REPO_ROOT / "sources" / "mcelroy"
+from esoterica_corpus import pipeline
+from esoterica_corpus.input import load
+from esoterica_corpus.records import Entry
+from esoterica_sources.mcelroy.parser import undent
 
-
-def load_build():
-    spec = importlib.util.spec_from_file_location("mcelroy_build", SOURCE / "build.py")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+SOURCE = Path(__file__).resolve().parents[2] / "sources" / "mcelroy"
 
 
 def printed_keywords() -> dict[str, list[str]]:
     """Each card's Keywords line, split but otherwise as the input prints it."""
-    build = load_build()
-    builder, _, _ = build.build()
-    separator = builder.mapping["sections"]["keywords_separator"]
+    source = pipeline.Source.open(SOURCE)
+    verdict = load(SOURCE, source.manifest)
+    assert verdict.loaded is not None, verdict.detail
+    parsed = pipeline.parse(source, verdict.loaded)
+    separator = parsed.mapping.raw["sections"]["keywords_separator"]
+    lines = verdict.loaded.text.lines
     printed = {}
-    for line_no, claim in builder.claims.by_line.items():
-        target = claim["claim"]
-        if target.endswith(".passages.keywords"):
-            card_id = target.split('"')[1]
-            text = build.undent(builder.lines[line_no - 1])
-            printed[card_id] = [w for w in text.split(separator) if w]
+    for record in parsed.records:
+        if isinstance(record, Entry) and record.key == "passages.keywords":
+            card_id = record.target.split('"')[1]
+            (line_no,) = record.units
+            printed[card_id] = [w for w in undent(lines[line_no - 1]).split(separator) if w]
     return printed
 
 

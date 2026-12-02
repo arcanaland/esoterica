@@ -14,8 +14,6 @@ SPDX-License-Identifier = "CC0-1.0"
 [[annotations]]
 path = [
   "justfile",
-  "tools/**",
-  "sources/*/build.py",
   "sources/*/mapping.toml",
   "sources/*/drops.toml",
   "sources/*/pyproject.toml",
