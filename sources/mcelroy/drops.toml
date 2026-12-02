@@ -1,6 +1,6 @@
 # Lines of input/mcelroy.txt this build deliberately does not carry into dist/.
 #
-# tools/coverage.py partitions all 2658 input lines into mapped, dropped and
+# `esoterica coverage` partitions all 2658 input lines into mapped, dropped and
 # unclaimed, and fails on any line that is none of the three.
 schema = 1
 

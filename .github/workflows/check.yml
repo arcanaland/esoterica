@@ -1,17 +1,17 @@
-name: Validate
+name: Check
 
 on:
   pull_request:
   push:
     branches: [main]
 
+# One job running every gate the way a local `just check` does. A list of
+# recipes here would be a third place to name each gate and drift from check:.
 jobs:
-  validate:
+  check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
       - uses: extractions/setup-just@v2
-      - run: just lint
-      - run: just validate
-      - run: just test
+      - run: just check

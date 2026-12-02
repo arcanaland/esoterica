@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import subprocess
 import tomllib
 from pathlib import Path
 
@@ -10,6 +9,7 @@ import corpus_plugins
 import pytest
 from corpus_plugins import FIXTURES, SUPPLIED_INPUT
 from esoterica_corpus import records
+from esoterica_corpus.cli import app
 from esoterica_corpus.input import (
     STEPS,
     Locator,
@@ -20,6 +20,7 @@ from esoterica_corpus.input import (
     repair,
 )
 from esoterica_corpus.manifest import NormalizeStep, Repairs, load_source
+from typer.testing import CliRunner
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 MCELROY = REPO_ROOT / "sources/mcelroy"
@@ -87,13 +88,13 @@ def test_repair():
 # ---------------------------------------------------------------------------
 
 
-def test_mcelroy_hash_is_the_one_verify_input_prints():
+def test_mcelroy_hash_is_the_one_verify_input_prints(monkeypatch):
     result = verdict(MCELROY)
-    printed = subprocess.run(
-        [str(REPO_ROOT / "tools/verify_input.py")], capture_output=True, text=True, check=True
-    ).stdout
+    monkeypatch.chdir(REPO_ROOT)
+    printed = CliRunner().invoke(app, ["verify-input", "sources/mcelroy"])
     assert result.status is Status.OK
-    assert f"ok   sources/mcelroy/input/mcelroy.txt  {result.detail}" in printed
+    assert printed.exit_code == 0
+    assert printed.output == f"ok   sources/mcelroy  {result.detail}\n"
 
 
 def test_mcelroy_line_count_is_provenance_s():

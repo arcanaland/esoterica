@@ -8,19 +8,19 @@ check: verify-input build-check coverage validate test lint lint-reuse
 
 # Verify hash of vendored source input
 verify-input:
-    ./tools/verify_input.py
+    uv run --frozen esoterica verify-input
 
 # Rebuild every source's dist/ file
-build:
-    ./sources/mcelroy/build.py
+build *sources:
+    uv run --frozen esoterica build {{sources}}
 
 # Rebuild into memory and fail if the committed dist/ file differs
-build-check:
-    ./sources/mcelroy/build.py --check
+build-check *sources:
+    uv run --frozen esoterica build --check {{sources}}
 
 # Every input line is mapped, dropped, or a build failure
 coverage *sources:
-    ./tools/coverage.py {{sources}}
+    uv run --frozen esoterica coverage {{sources}}
 
 # quick and dirty validator
 validate *files:
@@ -43,10 +43,6 @@ fmt:
 lint-reuse:
     uvx reuse lint
 
-# Self-test the deterministic TOML writer
-emit-test:
-    ./tools/emit.py
-
 # Refuse to release a source under a version its built file does not state
 release-check source version *args:
-    ./tools/release_check.py {{source}} {{version}} {{args}}
+    uv run --frozen esoterica release-check {{source}} {{version}} {{args}}

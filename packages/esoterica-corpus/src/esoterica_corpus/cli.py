@@ -10,7 +10,7 @@ from typing import Annotated
 import typer
 from esoterica_spec import validate as spec
 
-from esoterica_corpus import pipeline, textfree
+from esoterica_corpus import pipeline, release, textfree
 from esoterica_corpus.input import Locator, Status, Verdict, load
 from esoterica_corpus.pipeline import FAILURES, Built, Parsed, Source
 
@@ -137,6 +137,14 @@ def loaded(report: Report, name: str, verdict: Verdict) -> bool:
     return False
 
 
+def skipped(name: str, source: Source) -> bool:
+    """Say so when a source has nothing to build yet. Raises when dist/ says otherwise."""
+    if pipeline.input_only(source):
+        typer.echo(f"skip {name}: input only, no mapping.toml")
+        return True
+    return False
+
+
 # ---------------------------------------------------------------------------
 # One gate each
 # ---------------------------------------------------------------------------
@@ -202,7 +210,7 @@ def build(
     """Build every source's dist/ file, or check that it is current."""
 
     def step(report: Report, name: str, source: Source, verdict: Verdict) -> None:
-        if not loaded(report, name, verdict):
+        if not loaded(report, name, verdict) or skipped(name, source):
             return
         assert verdict.loaded is not None
         built = pipeline.build(pipeline.parse(source, verdict.loaded))
@@ -225,7 +233,7 @@ def coverage(
     """Fail unless every input unit is mapped or dropped."""
 
     def step(report: Report, name: str, source: Source, verdict: Verdict) -> None:
-        if loaded(report, name, verdict):
+        if loaded(report, name, verdict) and not skipped(name, source):
             assert verdict.loaded is not None
             gate_coverage(report, name, pipeline.parse(source, verdict.loaded))
 
@@ -290,6 +298,8 @@ def check_command(
         # Ordered so that a failure, which ends the source's run, hides as little as it can
         if source.supplied:
             gate_textfree(report, name, source, verdict)
+        if skipped(name, source):
+            return
         parsed = pipeline.parse(source, verdict.loaded)
         gate_coverage(report, name, parsed)
         built = pipeline.build(parsed)
@@ -297,3 +307,39 @@ def check_command(
         gate_validate(report, name, built)
 
     each(sources, input_file, supplied, allow_absent, step)
+
+
+@app.command("release-check")
+def release_check(
+    source: Annotated[
+        str, typer.Argument(metavar="SOURCE", help="The tag's prefix: sources/SOURCE/.")
+    ],
+    version: Annotated[
+        str, typer.Argument(metavar="VERSION", help="The version the tag claims.")
+    ],
+    assets: Annotated[
+        bool, typer.Option("--assets", help="Print the asset paths, one per line.")
+    ] = False,
+    identifier: Annotated[
+        bool, typer.Option("--identifier", help="Print [meta].identifier.")
+    ] = False,
+    require_tag: Annotated[
+        bool,
+        typer.Option("--require-tag", help="Require SOURCE/vVERSION to be an annotated tag."),
+    ] = False,
+) -> None:
+    """Refuse to release a source under a version its built file does not state."""
+    root = pipeline.workspace_root(Path.cwd())
+    found = release.problems(root, source, version, require_tag=require_tag)
+    if found:
+        for problem in found:
+            typer.echo(f"FAIL release_check {source} {version}: {problem}", err=True)
+        raise typer.Exit(1)
+    # release.yml pipes --assets into cp and --identifier into the release body
+    if assets:
+        for path in release.assets(root, source):
+            typer.echo(path.relative_to(root))
+    elif identifier:
+        typer.echo(release.identifier(root, source))
+    else:
+        typer.echo(f"ok   release_check: {release.tag_name(source, version)} may be released")

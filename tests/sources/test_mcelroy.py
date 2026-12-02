@@ -21,7 +21,7 @@ MCELROY = Path(__file__).resolve().parents[2] / "sources/mcelroy"
 
 
 # ---------------------------------------------------------------------------
-# The real source. Until build.py is retired, this is the gate on the new builder.
+# The real source, built in process. `just check` gates it through the CLI too.
 # ---------------------------------------------------------------------------
 
 
