@@ -1,9 +1,4 @@
-# Lines of input/wikisource-pages.txt this build deliberately does not carry into dist/.
-#
-# `esoterica coverage` partitions every input line into mapped, dropped and
-# unclaimed, and fails on any line that is none of the three. Each range here is
-# one of mapping.toml's `drop` sections, from its first page's frame line to the
-# line before the next section's, so the two files must agree.
+# Lines of input/wikisource-pages.txt this build deliberately omits
 schema = 1
 
 # ---------------------------------------------------------------------------
@@ -12,7 +7,7 @@ schema = 1
 
 [[drop]]
 rule = "blank"
-reason = "Whitespace separating the wikitext's blocks, and the pages' trailing newlines."
+reason = "don't need em"
 
 # ---------------------------------------------------------------------------
 # Front matter
@@ -20,11 +15,11 @@ reason = "Whitespace separating the wikitext's blocks, and the pages' trailing n
 
 [[drop]]
 lines = "1-42"
-reason = "Front matter, pages 1-5: cover, half-title, a blank verso, title page, and the printing history. Title and author are carried as [meta].name and [meta].author, and the dates as [meta.work] and [meta].citation."
+reason = "Front matter"
 
 [[drop]]
 lines = "43-59"
-reason = "Preface, pages 6-10, and the blank page 11. About the author and the book, not about any card or group. McElroy's preface was dropped too."
+reason = "Preface"
 
 [[drop]]
 lines = "60-100"
@@ -36,7 +31,7 @@ reason = "Table of contents, pages 12-13."
 
 [[drop]]
 lines = "1448-1806"
-reason = "Part III §§6-9, pages 311-329: the art of Tarot divination, the Celtic method, the alternative method and the thirty-five-card method. These are procedures for performing a reading, and divination is out of scope for every Arcana Land repository (RFC-017 §7)."
+reason = "Part III §§6-9, pages 311-329: the art of Tarot divination and spreads."
 
 # ---------------------------------------------------------------------------
 # Bibliography
@@ -44,4 +39,4 @@ reason = "Part III §§6-9, pages 311-329: the art of Tarot divination, the Celt
 
 [[drop]]
 lines = "1807-2030"
-reason = "Bibliography, pages 330-353, to the end of the book. It is about other books, not about any card or group."
+reason = "Bibliography."

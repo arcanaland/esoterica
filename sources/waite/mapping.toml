@@ -16,18 +16,15 @@ type = "book"
 version = "1.0"
 author = "Arthur Edward Waite"
 relation = "transcribes"
-# The book states its seating in II §2: VIII is "Strength, or Fortitude", which
-# Waite says was "interchanged with that of Justice, which is usually numbered
-# eight."
 related = [
   { rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" },
 ]
 license = "CC0-1.0 AND CC-PDM-1.0"
-citation = "Waite, Arthur Edward. 1922. The Pictorial Key to the Tarot. First published 1910. With 78 plates from designs by Pamela Colman Smith. London: William Rider & Son. Transcribed from the validated Wikisource edition."
+citation = "Waite, Arthur Edward. 1922. The Pictorial Key to the Tarot. William Rider & Son."
 default_language = "en"
 redistribution = "full"
 derivation = "full"
-# TODO(adam): [meta].description
+description = "The classic book that explains card symbolism and meanings written by the man himself."
 
 [meta.work]
 name = "The Pictorial Key to the Tarot"
@@ -40,7 +37,6 @@ rights_status = "https://rightsstatements.org/vocab/NoC-US/1.0/"
 # ---------------------------------------------------------------------------
 # [expected]
 # ---------------------------------------------------------------------------
-# Counts for the built file. 78, 22, 14 and the 1s are the book's structure.
 
 [expected]
 cards = 78
@@ -49,7 +45,7 @@ groups = 17
 
 "passages.text" = 78
 "passages.advice.fortune_telling" = 78
-# Waite prints no reversal for the Two of Cups
+# no reversal for the Two of Cups for some reason
 "passages.reversed.advice.fortune_telling" = 77
 "passages.x_received_design" = 22
 "passages.x_additional_meaning" = 56
@@ -74,8 +70,7 @@ groups = 17
 [output]
 filename = "waite-the-pictorial-key-to-the-tarot-1910.toml"
 
-# Key order in the built file (absent means skipped). Inside `reversed`, keys
-# keep the order their records arrive in: III §2's, then III §4's.
+# Key order in the built file
 passage_order = [
   "text",
   "x_received_design",
