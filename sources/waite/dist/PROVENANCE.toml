@@ -12,7 +12,7 @@ lines = 2030
 
 [output]
 path = "dist/waite-the-pictorial-key-to-the-tarot-1910.toml"
-sha256 = "53b8979a1147a738a45c31aaff5820342447ab53adac381cd56cd269d4488c2d"
+sha256 = "08782d55a679251867f5cf299e1bb395b3a8ecbb77ee4a5e790f94e6a616acbe"
 
 [counts]
 lines = 2030

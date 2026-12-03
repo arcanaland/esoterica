@@ -49,7 +49,7 @@ SPDX-License-Identifier = "LicenseRef-McElroy-Uncopyright"
 path = "sources/waite/dist/**"
 precedence = "aggregate"
 SPDX-FileCopyrightText = "1910 Arthur Edward Waite"
-SPDX-License-Identifier = "CC0-1.0 AND LicenseRef-PublicDomain"
+SPDX-License-Identifier = "CC0-1.0 AND CC-PDM-1.0"
 
 # Build metadata should be mine
 [[annotations]]
