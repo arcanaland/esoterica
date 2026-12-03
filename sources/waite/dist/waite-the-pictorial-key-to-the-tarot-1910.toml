@@ -8,10 +8,7 @@ type = "book"
 version = "1.0"
 author = "Arthur Edward Waite"
 relation = "transcribes"
-related = [
-  { rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" },
-  { rel = "about", target = "land.arcana/deck/rider-waite-smith" },
-]
+related = [{ rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" }]
 license = "CC0-1.0 AND CC-PDM-1.0"
 citation = """
 Waite, Arthur Edward. 1922. The Pictorial Key to the Tarot. First published 1910. With 78 plates from designs by Pamela Colman Smith. London: William Rider & Son. Transcribed from the validated Wikisource edition."""
