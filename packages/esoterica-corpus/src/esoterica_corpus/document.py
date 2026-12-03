@@ -105,7 +105,7 @@ def ordered(table: dict, order: list[str], what: str) -> dict:
 
 
 def ordered_target(target: dict, order: Output) -> dict:
-    unknown = set(target) - {"passages", "symbols", "correspondences"}
+    unknown = set(target) - {"passages", "symbols", "artwork", "correspondences"}
     if unknown:
         raise DocumentError(
             f"a target holds {sorted(unknown)}, which this pipeline can't order"
@@ -121,6 +121,10 @@ def ordered_target(target: dict, order: Output) -> dict:
     if symbols:
         # Symbol keys are the author's, so they keep the book's order.
         out["symbols"] = symbols
+    artwork = target.get("artwork") or {}
+    if artwork:
+        # Artwork keys are the author's too, bound by [meta].related (5.5).
+        out["artwork"] = artwork
     correspondences = target.get("correspondences") or {}
     if correspondences:
         out["correspondences"] = ordered(

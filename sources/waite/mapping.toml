@@ -16,8 +16,13 @@ type = "book"
 version = "1.0"
 author = "Arthur Edward Waite"
 relation = "transcribes"
+# The subject is the pattern, not one deck (inbox 062 §3, specifications' counter).
+# I §2 describes the trumps as they came down before this deck, which Marseille
+# names only approximately, so the keyed row's title says the rest.
 related = [
   { rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" },
+  { rel = "about", target = "land.arcana/pattern/rider-waite-smith" },
+  { rel = "about", target = "land.arcana/pattern/tarot-de-marseille", key = "received", title = "The Trumps as Received" },
 ]
 license = "CC0-1.0 AND CC-PDM-1.0"
 citation = "Waite, Arthur Edward. 1922. The Pictorial Key to the Tarot. William Rider & Son."
@@ -40,14 +45,15 @@ rights_status = "https://rightsstatements.org/vocab/NoC-US/1.0/"
 
 [expected]
 cards = 78
-# group.all, group.arcana.major, group.arcana.minor and the 14 ranks
-groups = 17
+# group.arcana.major, group.arcana.minor and the 14 ranks
+groups = 16
 
 "passages.text" = 78
 "passages.advice.fortune_telling" = 78
 # no reversal for the Two of Cups for some reason
 "passages.reversed.advice.fortune_telling" = 77
-"passages.x_received_design" = 22
+"artwork.received.label" = 22
+"artwork.received.text" = 22
 "passages.x_additional_meaning" = 56
 "passages.reversed.x_additional_meaning" = 50
 "passages.x_recurrence" = 14
@@ -57,11 +63,6 @@ groups = 17
 "passages.x_on_divination" = 1
 "passages.x_the_four_suits" = 1
 "passages.x_distinction" = 1
-"passages.x_intimations" = 1
-"passages.x_additamenta_note" = 1
-"passages.x_introduction" = 1
-"passages.x_history" = 1
-"passages.x_secret_tradition" = 1
 
 # ---------------------------------------------------------------------------
 # Output
@@ -73,17 +74,11 @@ filename = "waite-the-pictorial-key-to-the-tarot-1910.toml"
 # Key order in the built file
 passage_order = [
   "text",
-  "x_received_design",
   "x_further_indications",
-  "x_introduction",
-  "x_history",
-  "x_secret_tradition",
   "x_the_four_suits",
   "x_distinction",
   "x_conclusion",
   "x_on_divination",
-  "x_intimations",
-  "x_additamenta_note",
   "advice",
   "x_additional_meaning",
   "x_recurrence",
@@ -93,7 +88,6 @@ passage_order = [
 advice_order = ["fortune_telling"]
 
 group_order = [
-  "group.all",
   "group.arcana.major",
   "group.arcana.minor",
   "group.ranks.ace",
@@ -157,9 +151,6 @@ Rotate = { action = "literal", value = "∞", args = ["-90", "'''8'''"] }
 [page_hyphens]
 "notwith-standing" = "notwithstanding"
 "en-tirely" = "entirely"
-"sixty-two" = "sixty-two"
-"Astro-logy" = "Astrology"
-"allocat-ing" = "allocating"
 "for-tune" = "fortune"
 "de-rives" = "derives"
 "de-signs" = "designs"
@@ -193,21 +184,25 @@ handler = "title"
 [[section]]
 name = "I §1"
 marker = "{{center|PART I"
-handler = "essay"
-target = "group.all"
-key = "passages.x_introduction"
+handler = "drop"
 
 [[section]]
 name = "I §2"
 marker = "{{center|CLASS I"
 handler = "received"
-key = "passages.x_received_design"
+key = "artwork.received"
+# The Fool's number is printed with a clause about the number itself, which
+# comes out with it, as "1. " does for the Magus.
+[section.numbers]
+"major_arcana.00" = "21—which, however, in most of the arrangements is the cipher card, number nothing—"
 
-# Each entry's first italic title. The printed numbers are never read: this
-# section numbers the Fool 21 and the World 22.
+# Each entry's italic title, which is its label. The printed numbers are never
+# read: this section numbers the Fool 21 and the World 22. The High Priestess's
+# "or Female Pontiff" and the Star's "Dog-Star, or Sirius" are roman, so they
+# open the text.
 [section.names]
-"The Magus" = "major_arcana.01"
-"The High Priestess" = "major_arcana.02"
+"The Magus, Magician, or Juggler" = "major_arcana.01"
+"The High Priestess, the Pope Joan" = "major_arcana.02"
 "The Empress" = "major_arcana.03"
 "The Emperor" = "major_arcana.04"
 "The High Priest or Hierophant" = "major_arcana.05"
@@ -239,9 +234,7 @@ key = "passages.x_the_four_suits"
 [[section]]
 name = "I §4"
 marker = "{{center|§ 4"
-handler = "essay"
-target = "group.all"
-key = "passages.x_history"
+handler = "drop"
 
 [[section]]
 name = "Part II"
@@ -251,9 +244,7 @@ handler = "title"
 [[section]]
 name = "II §1"
 marker = "{{center|PART II"
-handler = "essay"
-target = "group.all"
-key = "passages.x_secret_tradition"
+handler = "drop"
 
 [[section]]
 name = "II §2"
@@ -325,7 +316,7 @@ required = ["text", "advice.fortune_telling", "reversed.advice.fortune_telling"]
 # "…and hereto correspond the Divinatory Meanings:" (line 818) and "…lie behind
 # the Lesser Arcana Divinatory Meanings:" (line 961).
 mid_sentence = ["minor_arcana.wands.five", "minor_arcana.cups.ace"]
-closing = { target = "group.arcana.minor", key = "passages.x_intimations" }
+closing = "drop"
 
 [section.labels]
 "''Divinatory Meanings:''" = "advice.fortune_telling"
@@ -408,7 +399,7 @@ marker = "{{center|§ 4"
 handler = "additional"
 lead = "x_additional_meaning"
 required = ["x_additional_meaning"]
-closing = { target = "group.arcana.minor", key = "passages.x_additamenta_note" }
+closing = "drop"
 
 [section.labels]
 "''Reversed:''" = "reversed.x_additional_meaning"

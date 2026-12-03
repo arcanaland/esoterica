@@ -67,6 +67,24 @@ def test_symbols_keep_the_order_they_arrived_in():
     assert list(doc["card"]["major_arcana.00"]["symbols"]) == ["zebra", "ant"]
 
 
+def test_artwork_sits_between_symbols_and_correspondences():
+    """4.3's slot order, with artwork keys in the order they arrived in, as symbols."""
+    doc = assemble(
+        {},
+        [
+            entry('card."major_arcana.00"', "correspondences.number", 0),
+            entry('card."major_arcana.00"', "artwork.zebra", {"label": "Z", "text": "z"}),
+            entry('card."major_arcana.00"', "artwork.ant", {"text": "a"}),
+            entry('card."major_arcana.00"', "symbols.dog", {"text": "d"}),
+            entry('card."major_arcana.00"', "passages.text", "t"),
+        ],
+        ORDER,
+    )
+    fool = doc["card"]["major_arcana.00"]
+    assert list(fool) == ["passages", "symbols", "artwork", "correspondences"]
+    assert list(fool["artwork"]) == ["zebra", "ant"]
+
+
 def test_a_table_value_is_merged_key_by_key():
     doc = assemble(
         {},

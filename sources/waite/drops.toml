@@ -26,6 +26,34 @@ lines = "60-100"
 reason = "Table of contents, pages 12-13."
 
 # ---------------------------------------------------------------------------
+# General essays and notes on the book's own tables
+# ---------------------------------------------------------------------------
+
+[[drop]]
+lines = "107-149"
+reason = "Part I §1, pages 16-24: introductory essay, not about any card or group."
+
+[[drop]]
+lines = "254-341"
+reason = "Part I §4, pages 47-69: history essay, not about any card or group."
+
+[[drop]]
+lines = "347-391"
+reason = "Part II §1, pages 72-84: essay on the secret tradition, not about any card or group."
+
+[[drop]]
+lines = "1187"
+reason = "Part III §2's closing paragraph, about the section rather than the cards."
+
+[[drop]]
+lines = "1374"
+reason = "Part III §4's closing note, about the section rather than the cards."
+
+[[drop]]
+lines = "1376-1378"
+reason = "Part III §4's closing note, continued over a page break."
+
+# ---------------------------------------------------------------------------
 # Part III, §§6-9
 # ---------------------------------------------------------------------------
 

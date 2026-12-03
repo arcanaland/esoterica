@@ -12,16 +12,17 @@ lines = 2030
 
 [output]
 path = "dist/waite-the-pictorial-key-to-the-tarot-1910.toml"
-sha256 = "4a97aa68e07b4a63e7a43ea0e2a4c8cf0bc0bb6cece0d52354c7c11bdea18bf6"
+sha256 = "382d8aa423d580da83117ba2ffc380916375f119f991d92c3dcc98fb05d6b59c"
 
 [counts]
 lines = 2030
 cards = 78
-groups = 17
+groups = 16
 "passages.text" = 78
 "passages.advice.fortune_telling" = 78
 "passages.reversed.advice.fortune_telling" = 77
-"passages.x_received_design" = 22
+"artwork.received.label" = 22
+"artwork.received.text" = 22
 "passages.x_additional_meaning" = 56
 "passages.reversed.x_additional_meaning" = 50
 "passages.x_recurrence" = 14
@@ -31,8 +32,3 @@ groups = 17
 "passages.x_on_divination" = 1
 "passages.x_the_four_suits" = 1
 "passages.x_distinction" = 1
-"passages.x_intimations" = 1
-"passages.x_additamenta_note" = 1
-"passages.x_introduction" = 1
-"passages.x_history" = 1
-"passages.x_secret_tradition" = 1

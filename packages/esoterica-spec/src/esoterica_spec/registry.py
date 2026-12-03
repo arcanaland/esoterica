@@ -74,11 +74,15 @@ FAMILY_MEMBERS = {
 CLOSED_FAMILIES = ("arcana", "classes")
 
 # 4.3
-SLOTS = ("passages", "correspondences", "cards", "symbols")
+SLOTS = ("passages", "symbols", "artwork", "correspondences", "cards")
 
 # 5.4
-SYMBOL_FIELDS = ("text", "label")
+SYMBOL_FIELDS = ("text", "label", "artwork")
 REQUIRED_SYMBOL_FIELDS = ("text",)
+
+# 5.5
+ARTWORK_FIELDS = ("text", "label")
+REQUIRED_ARTWORK_FIELDS = ("text",)
 
 # 5.2
 PASSAGE_KEYS = frozenset(

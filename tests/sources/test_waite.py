@@ -88,7 +88,22 @@ def test_meta_is_the_built_file_s_meta(parsed):
     built = (WAITE / "dist" / parsed.mapping.output.filename).read_text(encoding="utf-8")
     meta = document.meta(parsed.source.manifest, parsed.mapping)
     assert meta == tomllib.loads(built)["meta"]
-    assert "description" not in meta
+
+
+def test_the_received_trumps_are_bound_to_a_keyed_about_row(built):
+    related = built.document["meta"]["related"]
+    keyed = [r for r in related if r.get("key") == "received"]
+    assert keyed == [
+        {
+            "rel": "about",
+            "target": "land.arcana/pattern/tarot-de-marseille",
+            "key": "received",
+            "title": "The Trumps as Received",
+        }
+    ]
+    # The subject is the pattern, never a deck, so no application scopes by it
+    assert {"rel": "about", "target": "land.arcana/pattern/rider-waite-smith"} in related
+    assert not any(r["target"].split("/")[1] == "deck" for r in related)
 
 
 # ---------------------------------------------------------------------------
@@ -99,7 +114,7 @@ def test_meta_is_the_built_file_s_meta(parsed):
 def test_three_numberings_name_the_same_22_cards(parsed):
     found = entries(parsed.records)
     by_section = {
-        "I §2": {t for t, k in found if k == "passages.x_received_design"},
+        "I §2": {t for t, k in found if k == "artwork.received"},
         "II §2": {t for t, k in found if k == "passages.text" and "major" in t},
         "III §3": {
             t
@@ -114,17 +129,54 @@ def test_three_numberings_name_the_same_22_cards(parsed):
 def test_the_fool_and_strength_are_seated_by_name_in_all_three(built):
     fool, strength = passages(built, "major_arcana.00"), passages(built, "major_arcana.08")
     # I §2 prints the Fool as 21 and Strength as 8. Fortitude
-    assert fool["x_received_design"].startswith("21—which, however,")
-    assert strength["x_received_design"].startswith("8. Fortitude.")
+    received = {
+        n: built.document["card"][f"major_arcana.{n}"]["artwork"]["received"]
+        for n in ("00", "08", "21")
+    }
+    assert received["00"]["label"] == "The Fool, Mate, or Unwise Man"
+    assert set(received["08"]) == {"label", "text"}
+    assert received["08"]["label"] == "Fortitude"
+    assert received["08"]["text"].startswith("This is one of the cardinal virtues")
     # II §2 prints the Fool as ZERO, between XX and XXI
     assert fool["text"].startswith("With light step")
     assert strength["text"].startswith("A woman, over whose head")
     # III §3 prints "Zero. The Fool", between 20 and 21
     assert fool["advice"]["fortune_telling"].startswith("Folly, mania")
     assert strength["advice"]["fortune_telling"].startswith("Power, energy")
-    world = passages(built, "major_arcana.21")
-    assert world["x_received_design"].startswith("22. The World")
+    assert received["21"]["label"] == "The World, the Universe, or Time"
     assert "major_arcana.22" not in built.document["card"]
+
+
+def test_a_received_entry_loses_its_number_and_run_in_title(built):
+    """The title is the label, less the punctuation that only separates it (5.4)."""
+    magus = built.document["card"]["major_arcana.01"]["artwork"]["received"]
+    assert magus["label"] == "The Magus, Magician, or Juggler"
+    assert magus["text"].startswith("the caster of the dice and mountebank")
+    lovers = built.document["card"]["major_arcana.06"]["artwork"]["received"]
+    assert lovers["text"].startswith("This symbol has undergone")
+    numbered = [
+        card_id
+        for card_id, card in built.document["card"].items()
+        if "artwork" in card and card["artwork"]["received"]["text"][0].isdigit()
+    ]
+    assert numbered == []
+
+
+def test_the_fool_s_number_comes_out_with_its_clause(built):
+    """ "21—which, however, … number nothing—" is the Fool's printed number."""
+    fool = built.document["card"]["major_arcana.00"]["artwork"]["received"]
+    assert fool["text"].startswith("Court de Gebelin places it at the head")
+
+
+def test_numbers_must_name_exactly_the_cards_printed_with_a_clause(text, raw):
+    doctored = copy.deepcopy(raw)
+    i2 = next(s for s in doctored["section"] if s["name"] == "I §2")
+    fool = i2["numbers"].pop("major_arcana.00")
+    with pytest.raises(BuildError, match="number is not in mapping.toml's numbers"):
+        list(WaiteParser().parse(text, mapping_of(doctored)))
+    i2["numbers"] = {"major_arcana.00": fool, "major_arcana.01": "1. "}
+    with pytest.raises(BuildError, match="major_arcana.01's number is not the one"):
+        list(WaiteParser().parse(text, mapping_of(doctored)))
 
 
 # ---------------------------------------------------------------------------
@@ -178,9 +230,23 @@ def test_a_word_split_over_a_page_is_rejoined(built):
     )
 
 
-def test_footnotes_follow_their_paragraph(built):
-    tradition = built.document["group"]["all"]["passages"]["x_secret_tradition"]
-    assert "\n\nSee the Occult Review, vol. viii, 1908.\n\n" in tradition
+def test_the_general_essays_and_the_closing_notes_are_not_carried(parsed, built):
+    """I §1, I §4, II §1, and the closes of III §2 and III §4 go to drops.toml."""
+    assert "all" not in built.document["group"]
+    minor = built.document["group"]["arcana"]["minor"]["passages"]
+    assert set(minor) == {"x_the_four_suits", "x_distinction"}
+    claimed = {n for r in parsed.records for n in r.units}
+    for n in (*range(107, 150), *range(254, 342), *range(347, 392), 1187, 1374, 1376, 1378):
+        assert n not in claimed
+
+
+def test_a_closing_must_be_routed_or_dropped(text, raw):
+    """Without `closing`, text after III §4's last row fails the build."""
+    doctored = copy.deepcopy(raw)
+    iii4 = next(s for s in doctored["section"] if s["name"] == "III §4")
+    del iii4["closing"]
+    with pytest.raises(BuildError, match="line 1374: text after the last entry"):
+        list(WaiteParser().parse(text, mapping_of(doctored)))
 
 
 def test_the_iii_2_preamble_is_read_as_its_heading(parsed):

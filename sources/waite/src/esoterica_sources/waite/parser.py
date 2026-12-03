@@ -29,7 +29,10 @@ from esoterica_sources.waite.wikitext import (
 
 # I §2: an entry opens on its printed number, "1." or "21—"
 RECEIVED_ENTRY = re.compile(r"\A\d+[.—]")
-FIRST_ITALIC = re.compile(r"''(.+?)''")
+# I §2: the number, the run-in italic title, and the punctuation that only
+# separates it from the text: "1. ''The Magus'', ''Magician'', ''or Juggler'', the…"
+RECEIVED_NUMBER = re.compile(r"\A\d+\. ")
+RECEIVED_TITLE = re.compile(r"(?P<title>''[^']+''(?:, ''[^']+'')*)[.,;] ")
 # III §3: "1. The Magician.—", "Zero. The Fool.—"
 DIVINATORY_PREFIX = re.compile(r"\A(?:\d+\. )?(?P<name>[^—]+?)\.—")
 # III §4: "Wands. ''King''.—" opens a suit, and "''Queen''.—" continues it
@@ -392,27 +395,70 @@ class Book:
             yield route(where, [paragraph])
 
     def received(self, section: Section, items: list[Item]) -> Iterator[Record]:
-        """I §2. Cards by the first italic title, never by the printed number."""
-        names = section.config["names"]
-        cards: dict[str, list[Paragraph]] = {}
+        """I §2. An artwork entry per card, by its italic title, never by its number."""
+        cards: dict[str, tuple[str, list[str], list[int]]] = {}
         current = None
         for paragraph in self.split_items(section, items):
             if RECEIVED_ENTRY.match(paragraph.text):
-                title = FIRST_ITALIC.search(paragraph.text)
-                if not title or title.group(1) not in names:
-                    raise BuildError(
-                        f"{paragraph.where}: the entry's title "
-                        f"{title.group(1) if title else None!r} is not in its names table"
-                    )
-                current = names[title.group(1)]
+                current, label, text = self.received_head(section.config, paragraph)
                 if current in cards:
                     raise BuildError(f"{paragraph.where}: {current} appears twice")
-                cards[current] = []
+                cards[current] = (label, [text], list(paragraph.lines))
+                continue
             if current is None:
                 raise BuildError(f"{paragraph.where}: text before the first entry")
-            cards[current].append(paragraph)
-        for card_id, found in cards.items():
-            yield route({"target": card_target(card_id), "key": section.config["key"]}, found)
+            cards[current][1].extend(paragraph.blocks())
+            cards[current][2].extend(paragraph.lines)
+        for card_id, (label, blocks, lines) in cards.items():
+            yield Entry(
+                card_target(card_id),
+                section.config["key"],
+                {"label": label, "text": "\n\n".join(blocks)},
+                tuple(lines),
+            )
+
+    def received_head(
+        self, config: dict[str, Any], paragraph: Paragraph
+    ) -> tuple[str, str, str]:
+        """An entry's card, its label, and its text.
+
+        The number, the run-in title and the punctuation after the title come
+        out (ESOTERICA.md 5.4). A number is "N. ", or the exact words
+        mapping.toml's `numbers` gives for a card whose number is printed with
+        a clause of its own, as the Fool's is.
+        """
+        where = paragraph.where
+        if paragraph.notes:
+            raise BuildError(f"{where}: a footnote in an entry's opening paragraph")
+        numbers: dict[str, str] = config.get("numbers", {})
+        number = RECEIVED_NUMBER.match(paragraph.text)
+        printed = None
+        if not number:
+            printed = next(
+                (c for c, n in numbers.items() if paragraph.text.startswith(n)), None
+            )
+        if number:
+            start = number.end()
+        elif printed:
+            start = len(numbers[printed])
+        else:
+            raise BuildError(f"{where}: an entry whose number is not in mapping.toml's numbers")
+        head = RECEIVED_TITLE.match(paragraph.text, start)
+        if not head:
+            raise BuildError(f"{where}: no italic title follows the entry's number")
+        label = plain(head.group("title"), where)
+        if label not in config["names"]:
+            raise BuildError(f"{where}: the entry's title {label!r} is not in its names table")
+        card_id = config["names"][label]
+        if card_id in numbers and printed != card_id:
+            raise BuildError(
+                f"{where}: {card_id}'s number is not the one mapping.toml's numbers gives it"
+            )
+        if printed is not None and printed != card_id:
+            raise BuildError(
+                f"{where}: mapping.toml's numbers gives {card_id}'s number to {printed}"
+            )
+        return card_id, label, plain(paragraph.text[head.end() :], where)
 
     def inner(self, section: Section, items: list[Item]) -> Iterator[Record]:
         """II §2. Each heading's last part names a card, and its paragraphs follow."""
@@ -473,7 +519,7 @@ class Book:
             values = self.fields(config, card_id, found[0], "", found[0].text)
             yield Entry(card_target(card_id), "passages", nested(values), found[0].lines)
             if index == last and len(found) > 1:
-                yield route(config["closing"], found[1:])
+                yield from close(config, found[1:])
 
     def divinatory(self, section: Section, items: list[Item]) -> Iterator[Record]:
         """III §3. "N. Name.—meanings. Reversed: meanings." by name."""
@@ -535,7 +581,7 @@ class Book:
         if closing:
             if "closing" not in section.config:
                 raise BuildError(f"{closing[0].where}: text after the last entry")
-            yield route(section.config["closing"], closing)
+            yield from close(section.config, closing)
 
     def fields(
         self, config: dict[str, Any], card_id: str, paragraph: Paragraph, prefix: str, rest: str
@@ -604,6 +650,12 @@ class Book:
                 raise BuildError(f"{item.where}: {rank} {key} appears twice")
             seen.add((rank, key))
             yield Entry(f"group.ranks.{rank}", key, text, item.lines)
+
+
+def close(config: dict[str, Any], found: list[Paragraph]) -> Iterator[Record]:
+    """A section's closing paragraphs, routed, or with `closing = "drop"` left to drops.toml."""
+    if config["closing"] != "drop":
+        yield route(config["closing"], found)
 
 
 def route(where: dict[str, Any], found: list[Paragraph]) -> Entry:
