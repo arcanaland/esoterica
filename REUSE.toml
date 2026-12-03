@@ -45,6 +45,12 @@ precedence = "aggregate"
 SPDX-FileCopyrightText = "2014 Mark McElroy"
 SPDX-License-Identifier = "LicenseRef-McElroy-Uncopyright"
 
+[[annotations]]
+path = "sources/waite/dist/**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "1910 Arthur Edward Waite"
+SPDX-License-Identifier = "CC0-1.0 AND LicenseRef-PublicDomain"
+
 # Build metadata should be mine
 [[annotations]]
 path = "sources/*/dist/PROVENANCE.toml"

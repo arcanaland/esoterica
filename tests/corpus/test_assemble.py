@@ -100,6 +100,35 @@ def test_groups_nest_in_group_order():
     }
 
 
+def test_group_all_is_a_target_with_no_member():
+    order = ORDER.model_copy(
+        update={
+            "passage_order": [*ORDER.passage_order, "x_introduction", "reversed"],
+            "group_order": ["group.all", *ORDER.group_order],
+        }
+    )
+    doc = assemble(
+        {},
+        [
+            entry("group.arcana.major", "passages.text", "t"),
+            entry("group.all", "passages.x_introduction", "i"),
+            entry("group.all", "passages.reversed.x_recurrence", "r", unit=2),
+        ],
+        order,
+    )
+    assert doc["group"] == {
+        "all": {"passages": {"x_introduction": "i", "reversed": {"x_recurrence": "r"}}},
+        "arcana": {"major": {"passages": {"text": "t"}}},
+    }
+    assert list(doc["group"]) == ["all", "arcana"]
+
+
+@pytest.mark.parametrize("target", ["group.all.cards", "group.arcana", "group.", "group.all."])
+def test_a_group_target_of_the_wrong_shape_fails(target):
+    with pytest.raises(DocumentError, match="not a card or group"):
+        assemble({}, [entry(target, "passages.text", "x")], ORDER)
+
+
 @pytest.mark.parametrize(
     ("entries", "message"),
     [

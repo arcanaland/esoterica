@@ -1,0 +1,478 @@
+# How this source's text maps onto the spec's keys.
+
+schema = 1
+
+[build]
+parser = "waite"
+
+# ---------------------------------------------------------------------------
+# [meta]
+# ---------------------------------------------------------------------------
+
+[meta]
+schema_version = "1.0"
+name = "The Pictorial Key to the Tarot"
+type = "book"
+version = "1.0"
+author = "Arthur Edward Waite"
+relation = "transcribes"
+# The book states its seating in II §2: VIII is "Strength, or Fortitude", which
+# Waite says was "interchanged with that of Justice, which is usually numbered
+# eight." The essays describe that deck's pictures.
+related = [
+  { rel = "pattern", target = "land.arcana/pattern/rider-waite-smith" },
+  { rel = "about", target = "land.arcana/deck/rider-waite-smith" },
+]
+license = "CC0-1.0 AND LicenseRef-PublicDomain"
+citation = "Waite, Arthur Edward. 1922. The Pictorial Key to the Tarot. First published 1910. With 78 plates from designs by Pamela Colman Smith. London: William Rider & Son. Transcribed from the validated Wikisource edition."
+default_language = "en"
+redistribution = "full"
+derivation = "full"
+# TODO(adam): [meta].description
+
+[meta.work]
+name = "The Pictorial Key to the Tarot"
+type = "book"
+publisher = "William Rider & Son"
+published_date = "1910"
+url = "https://en.wikisource.org/wiki/The_Pictorial_Key_to_the_Tarot"
+rights_status = "https://rightsstatements.org/vocab/NoC-US/1.0/"
+
+# ---------------------------------------------------------------------------
+# [expected]
+# ---------------------------------------------------------------------------
+# Counts for the built file. 78, 22, 14 and the 1s are the book's structure.
+
+[expected]
+cards = 78
+# group.all, group.arcana.major, group.arcana.minor and the 14 ranks
+groups = 17
+
+"passages.text" = 78
+"passages.advice.fortune_telling" = 78
+# Waite prints no reversal for the Two of Cups
+"passages.reversed.advice.fortune_telling" = 77
+"passages.x_received_design" = 22
+"passages.x_additional_meaning" = 56
+"passages.reversed.x_additional_meaning" = 50
+"passages.x_recurrence" = 14
+"passages.reversed.x_recurrence" = 14
+"passages.x_further_indications" = 1
+"passages.x_conclusion" = 1
+"passages.x_on_divination" = 1
+"passages.x_the_four_suits" = 1
+"passages.x_distinction" = 1
+"passages.x_intimations" = 1
+"passages.x_additamenta_note" = 1
+"passages.x_introduction" = 1
+"passages.x_history" = 1
+"passages.x_secret_tradition" = 1
+
+# ---------------------------------------------------------------------------
+# Output
+# ---------------------------------------------------------------------------
+
+[output]
+filename = "waite-the-pictorial-key-to-the-tarot-1910.toml"
+
+# Key order in the built file (absent means skipped). Inside `reversed`, keys
+# keep the order their records arrive in: III §2's, then III §4's.
+passage_order = [
+  "text",
+  "x_received_design",
+  "x_further_indications",
+  "x_introduction",
+  "x_history",
+  "x_secret_tradition",
+  "x_the_four_suits",
+  "x_distinction",
+  "x_conclusion",
+  "x_on_divination",
+  "x_intimations",
+  "x_additamenta_note",
+  "advice",
+  "x_additional_meaning",
+  "x_recurrence",
+  "reversed",
+]
+
+advice_order = ["fortune_telling"]
+
+group_order = [
+  "group.all",
+  "group.arcana.major",
+  "group.arcana.minor",
+  "group.ranks.ace",
+  "group.ranks.two",
+  "group.ranks.three",
+  "group.ranks.four",
+  "group.ranks.five",
+  "group.ranks.six",
+  "group.ranks.seven",
+  "group.ranks.eight",
+  "group.ranks.nine",
+  "group.ranks.ten",
+  "group.ranks.page",
+  "group.ranks.knight",
+  "group.ranks.queen",
+  "group.ranks.king",
+]
+
+# ---------------------------------------------------------------------------
+# Normalization
+# ---------------------------------------------------------------------------
+
+[structure]
+# A line opening with one of these starts a heading block, which runs until
+# its braces balance.
+heading_templates = ["center", "c"]
+
+# What each template on a carried line becomes. A template on a carried line
+# that is not here fails the build, naming the line. Templates that occur only
+# in dropped regions (TOC rows, hanging indents, ts, ...) need no row.
+[templates]
+c = { action = "unwrap" }
+center = { action = "unwrap" }
+l = { action = "unwrap" }
+larger = { action = "unwrap" }
+sm = { action = "unwrap" }
+# {{lang|fr|text}}
+lang = { action = "unwrap", arg = 2 }
+# Small capitals keep their printed case: {{sc|The}} is "The"
+sc = { action = "smallcaps" }
+# {{SIC|printed|correction}}: the printed form is carried
+SIC = { action = "sic" }
+# A word hyphenated over a page break, rejoined
+hws = { action = "hws" }
+hwe = { action = "hwe" }
+# Spacing. A line holding only these ends a paragraph.
+nop = { action = "drop" }
+dhr = { action = "drop" }
+em = { action = "literal", value = " " }
+# Wikisource's spaced ellipsis
+"..." = { action = "literal", value = ". . ." }
+# The Magician, II §2: "the figure 8 in a horizontal position", printed as a
+# sideways 8, which is the lemniscate
+Rotate = { action = "literal", value = "∞", args = ["-90", "'''8'''"] }
+# A plate. A line holding only this is structure, and no image is carried.
+"large image" = { action = "plate" }
+
+# Words a page break splits on a printed hyphen, and what they are once
+# rejoined. Wikisource joins these; a hyphen that belongs to the word is kept.
+# A page-final hyphen on a carried line that is not here fails the build.
+[page_hyphens]
+"notwith-standing" = "notwithstanding"
+"en-tirely" = "entirely"
+"sixty-two" = "sixty-two"
+"Astro-logy" = "Astrology"
+"allocat-ing" = "allocating"
+"for-tune" = "fortune"
+"de-rives" = "derives"
+"de-signs" = "designs"
+
+# ---------------------------------------------------------------------------
+# Sections, in book order
+# ---------------------------------------------------------------------------
+# Each section runs from its marker, the furniture-stripped line that opens it,
+# to the next section's. A section whose marker opens a page owns that page's
+# frame line. `drop` sections yield nothing, and drops.toml accounts for them.
+
+[[section]]
+name = "Front matter"
+handler = "drop"
+
+[[section]]
+name = "Preface"
+marker = "{{center|{{larger|Preface}}}}"
+handler = "drop"
+
+[[section]]
+name = "Contents"
+marker = "{{h|The Contents}}"
+handler = "drop"
+
+[[section]]
+name = "Part I"
+marker = "{{center|{{larger|PART I}}}}"
+handler = "title"
+
+[[section]]
+name = "I §1"
+marker = "{{center|PART I"
+handler = "essay"
+target = "group.all"
+key = "passages.x_introduction"
+
+[[section]]
+name = "I §2"
+marker = "{{center|CLASS I"
+handler = "received"
+key = "passages.x_received_design"
+
+# Each entry's first italic title. The printed numbers are never read: this
+# section numbers the Fool 21 and the World 22.
+[section.names]
+"The Magus" = "major_arcana.01"
+"The High Priestess" = "major_arcana.02"
+"The Empress" = "major_arcana.03"
+"The Emperor" = "major_arcana.04"
+"The High Priest or Hierophant" = "major_arcana.05"
+"The Lovers or Marriage" = "major_arcana.06"
+"The Chariot" = "major_arcana.07"
+"Fortitude" = "major_arcana.08"
+"The Hermit" = "major_arcana.09"
+"The Wheel of Fortune" = "major_arcana.10"
+"Justice" = "major_arcana.11"
+"The Hanged Man" = "major_arcana.12"
+"Death" = "major_arcana.13"
+"Temperance" = "major_arcana.14"
+"The Devil" = "major_arcana.15"
+"The Tower struck by Lightning" = "major_arcana.16"
+"The Star" = "major_arcana.17"
+"The Moon" = "major_arcana.18"
+"The Sun" = "major_arcana.19"
+"The Last Judgment" = "major_arcana.20"
+"The Fool, Mate, or Unwise Man" = "major_arcana.00"
+"The World, the Universe, or Time" = "major_arcana.21"
+
+[[section]]
+name = "I §3"
+marker = "{{center|CLASS II"
+handler = "essay"
+target = "group.arcana.minor"
+key = "passages.x_the_four_suits"
+
+[[section]]
+name = "I §4"
+marker = "{{center|§ 4"
+handler = "essay"
+target = "group.all"
+key = "passages.x_history"
+
+[[section]]
+name = "Part II"
+marker = "{{center|{{larger|PART II}}}}"
+handler = "title"
+
+[[section]]
+name = "II §1"
+marker = "{{center|PART II"
+handler = "essay"
+target = "group.all"
+key = "passages.x_secret_tradition"
+
+[[section]]
+name = "II §2"
+marker = "{{center|§ 2"
+handler = "inner"
+key = "passages.text"
+
+# Each heading's last line. The Fool is printed between XX and XXI.
+[section.names]
+"The Magician" = "major_arcana.01"
+"The High Priestess" = "major_arcana.02"
+"The Empress" = "major_arcana.03"
+"The Emperor" = "major_arcana.04"
+"The Hierophant" = "major_arcana.05"
+"The Lovers" = "major_arcana.06"
+"The Chariot" = "major_arcana.07"
+# Strength's essay says the symbol over the woman's head is the one "we have
+# seen in the card of the Hierophant" (line 495). The deck's picture puts it
+# over the Magician, and sacred-texts reads "Magician". The scan of this
+# printing says Hierophant, so that is what is carried (RFC-017 Need §4, §6).
+"Strength, or Fortitude" = "major_arcana.08"
+"The Hermit" = "major_arcana.09"
+"Wheel of Fortune" = "major_arcana.10"
+"Justice" = "major_arcana.11"
+"The Hanged Man" = "major_arcana.12"
+"Death" = "major_arcana.13"
+"Temperance" = "major_arcana.14"
+"The Devil" = "major_arcana.15"
+"The Tower" = "major_arcana.16"
+"The Star" = "major_arcana.17"
+"The Moon" = "major_arcana.18"
+"The Sun" = "major_arcana.19"
+"The Last Judgment" = "major_arcana.20"
+"The Fool" = "major_arcana.00"
+"The World" = "major_arcana.21"
+
+[[section]]
+name = "II §3"
+marker = "{{center|§ 3"
+handler = "paragraphs"
+routes = [
+  { target = "group.arcana.major", key = "passages.x_conclusion" },
+  { target = 'card."major_arcana.00"', key = "passages.x_further_indications" },
+]
+
+[[section]]
+name = "Part III"
+marker = "{{center|{{larger|PART III}}}}"
+handler = "title"
+
+[[section]]
+name = "III §1"
+marker = "{{center|PART III"
+handler = "essay"
+target = "group.arcana.minor"
+key = "passages.x_distinction"
+
+[[section]]
+name = "III §2"
+marker = "{{center|§  2.{{em}}{{larger|'''THE LESSER ARCANA'''}}"
+handler = "minors"
+# "…Otherwise, the Four Suits of Tarot Cards, will now be described according to
+# their respective classes…": the heading's sentence runs on into one line of
+# text, which announces the section and is read as part of its heading.
+preamble = "consume"
+lead = "text"
+required = ["text", "advice.fortune_telling", "reversed.advice.fortune_telling"]
+# Two labels sit mid-sentence, and the words before them are carried as printed:
+# "…and hereto correspond the Divinatory Meanings:" (line 818) and "…lie behind
+# the Lesser Arcana Divinatory Meanings:" (line 961).
+mid_sentence = ["minor_arcana.wands.five", "minor_arcana.cups.ace"]
+closing = { target = "group.arcana.minor", key = "passages.x_intimations" }
+
+[section.labels]
+"''Divinatory Meanings:''" = "advice.fortune_telling"
+"''Reversed:''" = "reversed.advice.fortune_telling"
+"''Reversed;''" = "reversed.advice.fortune_telling"
+
+# The semicolon is printed once, at the Four of Pentacles (page 287)
+[section.label_only]
+"''Reversed;''" = ["minor_arcana.pentacles.four"]
+
+# Waite prints no reversal for the Two of Cups
+[section.missing]
+"minor_arcana.cups.two" = ["reversed.advice.fortune_telling"]
+
+[section.suits]
+"THE SUIT OF WANDS" = "wands"
+"WANDS" = "wands"
+"THE SUIT OF CUPS" = "cups"
+"CUPS" = "cups"
+"THE SUIT OF SWORDS" = "swords"
+"SWORDS" = "swords"
+"THE SUIT OF PENTACLES" = "pentacles"
+"PENTACLES" = "pentacles"
+
+[section.ranks]
+"King" = "king"
+"Queen" = "queen"
+"Knight" = "knight"
+"Page" = "page"
+"Ten" = "ten"
+"Nine" = "nine"
+"Eight" = "eight"
+"Seven" = "seven"
+"Six" = "six"
+"Five" = "five"
+"Four" = "four"
+"Three" = "three"
+"Two" = "two"
+"Ace" = "ace"
+
+[[section]]
+name = "III §3"
+marker = "{{center|§ 3"
+handler = "divinatory"
+lead = "advice.fortune_telling"
+required = ["advice.fortune_telling", "reversed.advice.fortune_telling"]
+closing = { target = "group.arcana.major", key = "passages.x_on_divination" }
+
+[section.labels]
+"''Reversed:''" = "reversed.advice.fortune_telling"
+
+# Each entry's small-capitals name. The Fool is "Zero.", between 20 and 21.
+[section.names]
+"The Magician" = "major_arcana.01"
+"The High Priestess" = "major_arcana.02"
+"The Empress" = "major_arcana.03"
+"The Emperor" = "major_arcana.04"
+"The Hierophant" = "major_arcana.05"
+"The Lovers" = "major_arcana.06"
+"The Chariot" = "major_arcana.07"
+"Fortitude" = "major_arcana.08"
+"The Hermit" = "major_arcana.09"
+"Wheel of Fortune" = "major_arcana.10"
+"Justice" = "major_arcana.11"
+"The Hanged Man" = "major_arcana.12"
+"Death" = "major_arcana.13"
+"Temperance" = "major_arcana.14"
+"The Devil" = "major_arcana.15"
+"The Tower" = "major_arcana.16"
+"The Star" = "major_arcana.17"
+"The Moon" = "major_arcana.18"
+"The Sun" = "major_arcana.19"
+"The Last Judgment" = "major_arcana.20"
+"Zero. The Fool" = "major_arcana.00"
+"The World" = "major_arcana.21"
+
+[[section]]
+name = "III §4"
+marker = "{{center|§ 4"
+handler = "additional"
+lead = "x_additional_meaning"
+required = ["x_additional_meaning"]
+closing = { target = "group.arcana.minor", key = "passages.x_additamenta_note" }
+
+[section.labels]
+"''Reversed:''" = "reversed.x_additional_meaning"
+
+[section.suits]
+"Wands" = "wands"
+"Cups" = "cups"
+"Swords" = "swords"
+"Pentacles" = "pentacles"
+
+[section.ranks]
+"King" = "king"
+"Queen" = "queen"
+"Knight" = "knight"
+"Page" = "page"
+"Ten" = "ten"
+"Nine" = "nine"
+"Eight" = "eight"
+"Seven" = "seven"
+"Six" = "six"
+"Five" = "five"
+"Four" = "four"
+"Three" = "three"
+"Two" = "two"
+"Ace" = "ace"
+
+[[section]]
+name = "III §5"
+marker = "{{center|§ 5"
+handler = "recurrence"
+
+# The last line of each heading, and the key its rows take
+[section.modes]
+"In the Natural Position" = "passages.x_recurrence"
+"Reversed" = "passages.reversed.x_recurrence"
+
+[section.ranks]
+"Kings" = "king"
+"Queens" = "queen"
+"Knights" = "knight"
+"Pages" = "page"
+"Tens" = "ten"
+"Nines" = "nine"
+"Eights" = "eight"
+"Sevens" = "seven"
+"Sixes" = "six"
+"Fives" = "five"
+"Fours" = "four"
+"Threes" = "three"
+"Twos" = "two"
+"Aces" = "ace"
+
+[[section]]
+name = "III §§6–9"
+marker = "{{center|§ 6"
+handler = "drop"
+
+[[section]]
+name = "Bibliography"
+marker = "{{center|{{larger|Bibliography}}}}"
+handler = "drop"

@@ -6,6 +6,7 @@ requires-python = ">=3.14"
 members = [
     "esoterica-corpus",
     "esoterica-source-mcelroy",
+    "esoterica-source-waite",
     "esoterica-spec",
     "esoterica-workspace",
 ]
@@ -70,6 +71,21 @@ requires-dist = [
 ]
 
 [[package]]
+name = "esoterica-source-waite"
+version = "0.1.0"
+source = { editable = "sources/waite" }
+dependencies = [
+    { name = "esoterica-corpus" },
+    { name = "esoterica-spec" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "esoterica-corpus", editable = "packages/esoterica-corpus" },
+    { name = "esoterica-spec", editable = "packages/esoterica-spec" },
+]
+
+[[package]]
 name = "esoterica-spec"
 version = "0.1.0"
 source = { editable = "packages/esoterica-spec" }
@@ -81,6 +97,7 @@ source = { virtual = "." }
 dependencies = [
     { name = "esoterica-corpus" },
     { name = "esoterica-source-mcelroy" },
+    { name = "esoterica-source-waite" },
     { name = "esoterica-spec" },
 ]
 
@@ -94,6 +111,7 @@ dev = [
 requires-dist = [
     { name = "esoterica-corpus", editable = "packages/esoterica-corpus" },
     { name = "esoterica-source-mcelroy", editable = "sources/mcelroy" },
+    { name = "esoterica-source-waite", editable = "sources/waite" },
     { name = "esoterica-spec", editable = "packages/esoterica-spec" },
 ]
 

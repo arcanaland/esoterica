@@ -93,6 +93,24 @@ def test_dropped_twice_fails(case):
     assert any("dropped twice" in p for p in result.problems)
 
 
+def test_a_blank_line_inside_a_dropped_range_is_the_range_s():
+    # Line 3 is blank and inside 3-4, so the rule and the range both name it
+    drops = [Drop(rule="blank", reason="blank"), Drop(lines="3-4", reason="range")]
+    result = cover(TEXT, Ledger.of(records((1, 2))), Drops(schema=1, drop=drops))
+    assert result.problems == []
+    assert result.dropped == 2
+
+
+def test_the_blank_rule_twice_is_dropped_twice():
+    drops = [
+        Drop(rule="blank", reason="r"),
+        Drop(rule="blank", reason="r"),
+        Drop(lines="4", reason="r"),
+    ]
+    result = cover(TEXT, Ledger.of(records((1, 2))), Drops(schema=1, drop=drops))
+    assert any("dropped twice" in p for p in result.problems)
+
+
 def test_a_claim_outside_the_input_fails(case):
     adapter, units, drops = case
     stray = 99 if isinstance(units[0], int) else "elsewhere"

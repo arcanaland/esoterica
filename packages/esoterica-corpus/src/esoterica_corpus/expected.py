@@ -30,8 +30,12 @@ def targets(document: dict[str, Any]) -> tuple[list[dict], list[dict]]:
     """The card tables and the group tables of an assembled document."""
     cards = list(document.get("card", {}).values())
     groups = []
-    for family in document.get("group", {}).values():
-        groups.extend(family.values())
+    for family, members in document.get("group", {}).items():
+        # group.all is the one family with no members: its table is the group itself
+        if family == "all":
+            groups.append(members)
+        else:
+            groups.extend(members.values())
     return cards, groups
 
 

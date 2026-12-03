@@ -55,6 +55,14 @@ def put(table: dict, dotted: str, value: Value) -> None:
     table[last] = value
 
 
+def is_group_target(target: str) -> bool:
+    """group.all, which has no members, or group.<family>.<member>."""
+    parts = target.split(".")
+    if parts[0] != "group" or not all(parts[1:]):
+        return False
+    return len(parts) == 2 if parts[1:2] == ["all"] else len(parts) == 3
+
+
 def collect(entries: Iterable[Entry]) -> tuple[dict[str, dict], dict[str, dict]]:
     """Cards by id and groups by target, in the order the records arrived."""
     cards: dict[str, dict] = {}
@@ -63,7 +71,7 @@ def collect(entries: Iterable[Entry]) -> tuple[dict[str, dict], dict[str, dict]]
         card = CARD_TARGET.match(entry.target)
         if card:
             table = cards.setdefault(card.group(1), {})
-        elif entry.target.startswith("group.") and entry.target.count(".") == 2:
+        elif is_group_target(entry.target):
             table = groups.setdefault(entry.target, {})
         else:
             raise DocumentError(f"{entry.target!r} is not a card or group target")

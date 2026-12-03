@@ -1,0 +1,3 @@
+TODO(adam): the text of LicenseRef-PublicDomain. Per RFC-017 §8 it scopes the claim as
+the Rider-Waite-Smith deck's LICENSE does: public domain in the United States, with
+other jurisdictions stated by term.

@@ -43,7 +43,9 @@ Only rules that are local, syntactic and cheap, from ESOTERICA.md 11.4:
     E  every entry key part beneath a slot is a well-formed custom name
     E  every leaf beneath `passages` is a non-empty string or array of them
     E  every leaf beneath `correspondences` is a scalar or array of scalars
-    W  a passage or correspondence key outside the registries, unprefixed
+    W  a passage named `reversed`, or one whose key begins `reversed.reversed.`
+    W  a passage or correspondence key outside the registries, unprefixed,
+       with a passage `reversed.<key>` judged by `<key>`
     W  a source declaring no card and no group target
     E  every [app] subtable key is a well-formed realm
     W  a top-level `passages` table, or a [meta].id key
@@ -164,6 +166,15 @@ def check_leaf(where: str, value, slot: str, report: Report, spec: str = "5.1") 
 
 
 def check_registry(where: str, entry_key: str, slot: str, report: Report) -> None:
+    if slot == "passages" and registry.is_reserved_reversal(entry_key):
+        # Appendix B reserves these, so 11.4's unregistered-key W doesn't apply.
+        report.warn(
+            "11.4",
+            where,
+            f"{where} is a passage named `reversed` or a doubled `reversed.` prefix, "
+            f"which 5.1 leaves undefined, and an application ignores it",
+        )
+        return
     if registry.is_registered(slot, entry_key):
         return
     report.warn(

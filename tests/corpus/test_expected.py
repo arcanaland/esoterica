@@ -43,6 +43,29 @@ def test_cards_and_groups_count_tables():
     assert measure(DOC, {"cards": 0, "groups": 0}) == {"cards": 2, "groups": 1}
 
 
+def test_group_all_is_one_group_whose_leaves_count():
+    doc = {
+        "card": {},
+        "group": {
+            "all": {"passages": {"x_introduction": "a"}},
+            "ranks": {
+                "ace": {"passages": {"x_recurrence": "b", "reversed": {"x_recurrence": "c"}}}
+            },
+        },
+    }
+    keys = {"groups": 0, "passages.x_introduction": 0, "passages.reversed.x_recurrence": 0}
+    assert measure(doc, keys) == {
+        "groups": 2,
+        "passages.x_introduction": 1,
+        "passages.reversed.x_recurrence": 1,
+    }
+
+
+def test_group_all_alone_is_one_group():
+    doc = {"card": {}, "group": {"all": {"passages": {"a": "x", "b": "y"}}}}
+    assert measure(doc, {"groups": 0, "passages.*": 0}) == {"groups": 1, "passages.*": 2}
+
+
 def test_as_expected_returns_the_counts():
     assert check(DOC, {"cards": 2, "passages.light": 2}) == {"cards": 2, "passages.light": 2}
 

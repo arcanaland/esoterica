@@ -131,6 +131,24 @@ LEGACY_TOP_LEVEL_TABLES = ("passages",)
 LEGACY_PASSAGE_PREFIXES = ("symbols",)
 
 
+# 5.1. A passage key beginning with this names the reversed form of the rest.
+REVERSED_PREFIX = "reversed."
+
+
+def unreversed(entry_key: str) -> str:
+    """A passage key with one leading `reversed.` removed, which 5.1 judges it by.
+
+    Only one: 5.1 applies the prefix once, so `reversed.reversed.text` is
+    judged as `reversed.text`, which no registry row names.
+    """
+    return entry_key.removeprefix(REVERSED_PREFIX)
+
+
+def is_reserved_reversal(entry_key: str) -> bool:
+    """5.1 and Appendix B: a passage named `reversed`, or a doubled prefix."""
+    return entry_key == "reversed" or entry_key.startswith(REVERSED_PREFIX * 2)
+
+
 def is_registered(slot: str, entry_key: str) -> bool:
     """Whether 5.2 or 6.2 claims an entry key, or the author has claimed it.
 
@@ -139,10 +157,20 @@ def is_registered(slot: str, entry_key: str) -> bool:
     prefix for a dotted key; this is the reading STATUS finding 10 records as
     ambiguous, and it is deliberately the permissive one, since the rule is a
     warning about a name a later version might claim.
+
+    A passage key `reversed.<key>` is judged by `<key>` (5.1, 11.4). A
+    correspondence has no reversed form, so the prefix means nothing there.
     """
+    if slot == "passages":
+        entry_key = unreversed(entry_key)
     parts = entry_key.split(".")
     if any(part.startswith("x_") for part in parts):
         return True
     if slot == "passages":
         return entry_key in PASSAGE_KEYS
     return entry_key in CORRESPONDENCE_KEYS
+
+
+def is_divinatory(entry_key: str) -> bool:
+    """Whether a passage key carries 5.3's mark, its reversed form included."""
+    return unreversed(entry_key) in DIVINATORY_KEYS
