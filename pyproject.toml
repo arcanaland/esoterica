@@ -2,17 +2,23 @@
 name = "esoterica-workspace"
 version = "0"
 requires-python = ">=3.14"
-dependencies = ["esoterica-corpus", "esoterica-source-mcelroy", "esoterica-spec"]
+dependencies = [
+  "esoterica-corpus",
+  "esoterica-source-mcelroy",
+  "esoterica-source-waite",
+  "esoterica-spec",
+]
 
 [tool.uv]
 package = false
 
 [tool.uv.workspace]
-members = ["packages/*", "sources/mcelroy"]
+members = ["packages/*", "sources/mcelroy", "sources/waite"]
 
 [tool.uv.sources]
 esoterica-corpus = { workspace = true }
 esoterica-source-mcelroy = { workspace = true }
+esoterica-source-waite = { workspace = true }
 esoterica-spec = { workspace = true }
 
 [dependency-groups]

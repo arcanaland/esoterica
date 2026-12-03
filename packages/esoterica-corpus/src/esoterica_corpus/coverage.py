@@ -38,18 +38,26 @@ def _listed(problems: list[str], items: list[str], what: str) -> None:
 
 
 def dropped_units(adapter: Units, drops: Drops) -> tuple[dict[Unit, str], list[str]]:
-    """Each dropped unit with its reason, plus any problems with drops.toml."""
+    """Each dropped unit with its reason, plus any problems with drops.toml.
+
+    A rule is a blanket: a blank line inside a dropped range is the range's, so the
+    rule claims only what no range has. Two ranges, or one rule twice, still
+    conflict.
+    """
     known = set(adapter.units())
     dropped: dict[Unit, str] = {}
+    by_rule: set[Unit] = set()
     problems: list[str] = []
-    for drop in drops.drop:
+    for drop in sorted(drops.drop, key=lambda d: d.rule is not None):
         for unit in adapter.drop_units(drop):
             if unit not in known:
                 problems.append(f"drops.toml names {unit!r}, which is outside the input")
-            elif unit in dropped:
+            elif unit in dropped and (drop.rule is None or unit in by_rule):
                 problems.append(f"{adapter.describe(unit)} is dropped twice")
-            else:
+            elif unit not in dropped:
                 dropped[unit] = drop.reason
+                if drop.rule is not None:
+                    by_rule.add(unit)
     return dropped, problems
 
 

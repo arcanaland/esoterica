@@ -1,0 +1,11 @@
+pre-commit:
+  jobs:
+    - name: slop-guard
+      glob:
+        - "*.py"
+        - "*.sh"
+        - "*.toml"
+        - "*.yml"
+        - "*.just"
+        - "justfile"
+      run: ./scripts/slop-guard.sh {staged_files}

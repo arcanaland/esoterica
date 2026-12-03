@@ -139,6 +139,12 @@ def test_symbols_slot_on_a_group(validate):
     assert validate(body).findings == []
 
 
-def test_slot_position(validate):
+def test_an_undefined_slot_is_a_warning(validate):
+    """4.3: a later version may define it, and an application ignores it."""
     report = validate(card=f'{TARGET}.meanings]\ntext = "A passage."\n')
+    assert [(f.level, f.spec) for f in report.findings] == [("W", "4.3")]
+
+
+def test_the_slot_position_takes_a_custom_name(validate):
+    report = validate(card=f'{TARGET}.Meanings]\ntext = "A passage."\n')
     assert [(f.level, f.spec) for f in report.findings] == [("E", "4.3")]

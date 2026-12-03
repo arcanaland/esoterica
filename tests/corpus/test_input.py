@@ -1,4 +1,4 @@
-"""Every row of RFC-015 §2's table, and the vendored gate it sits beside"""
+"""Every input preparation step, and the vendored gate it sits beside"""
 
 from __future__ import annotations
 

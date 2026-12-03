@@ -19,6 +19,8 @@ Only rules that are local, syntactic and cheap, from ESOTERICA.md 11.4:
     E  at most one `pattern` entry
     W  a related rel outside 4.1.5's registry that is not prefixed x_
     W  an `about` target whose type segment is neither deck nor pattern
+    E  a related `key` on an `about` row is a custom name, unique among them
+    W  a related `key` on a row whose rel is not `about`
     W  an overlay carrying a non-empty [meta].related
     E  [meta].schema_version has the form "<major>.<minor>"
     E  [meta].identifier is a well-formed qualified identifier with no fragment
@@ -32,18 +34,27 @@ Only rules that are local, syntactic and cheap, from ESOTERICA.md 11.4:
     E  every key under `card` is a canonical ID, written as one key, unsuffixed
     E  every key directly under `group` is a qualified identifier or a family
     E  a builtin family other than `all` takes exactly one admissible member
-    E  the segment in a target's slot position is passages, correspondences,
-       cards or symbols
+    E  the segment in a target's slot position is a custom name
+    W  a slot other than passages, symbols, artwork, correspondences and cards
     E  every key beneath `symbols` is a custom name whose value is a table
        carrying `text`, a passage value, and optionally `label`, a non-empty
        string
-    W  a key beneath a symbol other than text and label
+    W  a key beneath a symbol other than text, label and artwork
+    E  a symbol's `artwork` is a string
+    W  a symbol's `artwork` that no `about` row's `key` equals
+    E  every key beneath `artwork` is a custom name whose value is a table
+       carrying `text`, a passage value, and optionally `label`, a non-empty
+       string
+    W  an artwork key that no `about` row's `key` equals
+    W  a key beneath an artwork entry other than text and label
     W  a passage whose entry key begins `symbols.`, the draft spelling
     E  a `cards` slot appears only on group.custom.<name> and lists canonical IDs
     E  every entry key part beneath a slot is a well-formed custom name
     E  every leaf beneath `passages` is a non-empty string or array of them
     E  every leaf beneath `correspondences` is a scalar or array of scalars
-    W  a passage or correspondence key outside the registries, unprefixed
+    W  a passage named `reversed`, or one whose key begins `reversed.reversed.`
+    W  a passage or correspondence key outside the registries, unprefixed,
+       with a passage `reversed.<key>` judged by `<key>`
     W  a source declaring no card and no group target
     E  every [app] subtable key is a well-formed realm
     W  a top-level `passages` table, or a [meta].id key
@@ -164,6 +175,15 @@ def check_leaf(where: str, value, slot: str, report: Report, spec: str = "5.1") 
 
 
 def check_registry(where: str, entry_key: str, slot: str, report: Report) -> None:
+    if slot == "passages" and registry.is_reserved_reversal(entry_key):
+        # Appendix B reserves these, so 11.4's unregistered-key W doesn't apply.
+        report.warn(
+            "11.4",
+            where,
+            f"{where} is a passage named `reversed` or a doubled `reversed.` prefix, "
+            f"which 5.1 leaves undefined, and an application ignores it",
+        )
+        return
     if registry.is_registered(slot, entry_key):
         return
     report.warn(
@@ -222,62 +242,101 @@ def check_slot(where: str, table, slot: str, report: Report) -> None:
     walk(table, [])
 
 
-def check_target(where: str, target, is_custom_group: bool, report: Report) -> None:
+def check_target(
+    where: str, target, is_custom_group: bool, bound: frozenset[str], report: Report
+) -> None:
+    """One target's slots. `bound` is the artwork keys [meta].related's about rows carry."""
     if not isinstance(target, dict):
         report.error("", where, f"{where} is not a table")
         return
     for slot, body in target.items():
-        if slot not in registry.SLOTS:
+        if not grammar.is_custom_name(slot):
             report.error(
                 "4.3",
                 f"{where}.{slot}",
-                f"{where}.{slot} is in the slot position and is not passages, "
-                f"correspondences, cards or symbols",
+                f"{where}.{slot} is in the slot position and is not a well-formed custom name",
+            )
+            continue
+        if slot not in registry.SLOTS:
+            report.warn(
+                "4.3",
+                f"{where}.{slot}",
+                f"{where}.{slot} is not a slot this version defines, and an application "
+                f"ignores it and everything beneath it",
             )
             continue
         if slot == "cards":
             check_cards_slot(f"{where}.cards", body, is_custom_group, report)
             continue
         if slot == "symbols":
-            check_symbols_slot(f"{where}.symbols", body, report)
+            check_entries_slot(f"{where}.symbols", body, "5.4", bound, report)
+            continue
+        if slot == "artwork":
+            check_entries_slot(f"{where}.artwork", body, "5.5", bound, report)
             continue
         check_slot(f"{where}.{slot}", body, slot, report)
 
 
-def check_symbols_slot(where: str, table, report: Report) -> None:
-    """5.4: a symbol is a table carrying `text` and an optional `label`.
+def check_entries_slot(
+    where: str, table, spec: str, bound: frozenset[str], report: Report
+) -> None:
+    """5.4 and 5.5: each key names a table carrying `text` and an optional `label`.
 
-    The symbol key is one segment. A dotted one cannot be written, because the
-    second segment is read as a field of the first.
+    A symbol may also carry `artwork`, naming the about row whose artwork it is
+    on. An artwork entry's own key is that name. Either is warned about when no
+    about row carries it. The key is one segment. A dotted one cannot be
+    written, because the second segment is read as a field of the first.
     """
+    what = "a symbol" if spec == "5.4" else "an artwork entry"
+    fields = registry.SYMBOL_FIELDS if spec == "5.4" else registry.ARTWORK_FIELDS
+    required = (
+        registry.REQUIRED_SYMBOL_FIELDS if spec == "5.4" else registry.REQUIRED_ARTWORK_FIELDS
+    )
     if not isinstance(table, dict):
-        report.error("5.4", where, f"{where} is not a table")
+        report.error(spec, where, f"{where} is not a table")
         return
-    for name, symbol in table.items():
+    for name, entry in table.items():
         at = f"{where}.{name}"
         if not grammar.is_custom_name(name):
-            report.error("5.4", at, f"{at} is not a well-formed custom name")
+            report.error(spec, at, f"{at} is not a well-formed custom name")
             continue
-        if not isinstance(symbol, dict):
+        if not isinstance(entry, dict):
             report.error(
-                "5.4",
+                spec,
                 at,
-                f"{at} is a {type(symbol).__name__}; a symbol is a table carrying text",
+                f"{at} is a {type(entry).__name__}; {what} is a table carrying text",
             )
             continue
-        for field in registry.REQUIRED_SYMBOL_FIELDS:
-            if field not in symbol:
-                report.error("5.4", f"{at}.{field}", f"{at}.{field} is required and absent")
-        for field, value in symbol.items():
+        if spec == "5.5" and name not in bound:
+            report.warn(
+                "5.5",
+                at,
+                f"{at} is an artwork key that no [meta].related about row carries, so "
+                f"an application cannot say whose artwork it discusses",
+            )
+        for field in required:
+            if field not in entry:
+                report.error(spec, f"{at}.{field}", f"{at}.{field} is required and absent")
+        for field, value in entry.items():
             if field == "text":
-                check_leaf(f"{at}.text", value, "passages", report, spec="5.4")
+                check_leaf(f"{at}.text", value, "passages", report, spec=spec)
             elif field == "label":
                 if not (isinstance(value, str) and value):
-                    report.error("5.4", f"{at}.label", f"{at}.label is not a non-empty string")
+                    report.error(spec, f"{at}.label", f"{at}.label is not a non-empty string")
+            elif field == "artwork" and field in fields:
+                if not isinstance(value, str):
+                    report.error(spec, f"{at}.artwork", f"{at}.artwork is not a string")
+                elif value not in bound:
+                    report.warn(
+                        spec,
+                        f"{at}.artwork",
+                        f"{at}.artwork is {value!r}, which no [meta].related about row "
+                        f"carries as its key",
+                    )
             else:
-                # 5.4 asks no x_ prefix here: every other field is warned about.
+                # 5.4 and 5.5 ask no x_ prefix here: every other field is warned about.
                 report.warn(
-                    "5.4",
+                    spec,
                     f"{at}.{field}",
                     f"{at}.{field} is not a field this version defines, and an "
                     f"application ignores it",
@@ -397,6 +456,20 @@ def check_meta(meta: dict, report: Report) -> None:
     check_related(meta, report)
 
 
+def bound_keys(meta) -> frozenset[str]:
+    """5.5: the artwork keys [meta].related's about rows carry, well-formed or not."""
+    related = meta.get("related") if isinstance(meta, dict) else None
+    if not isinstance(related, list):
+        return frozenset()
+    return frozenset(
+        entry["key"]
+        for entry in related
+        if isinstance(entry, dict)
+        and entry.get("rel") == "about"
+        and isinstance(entry.get("key"), str)
+    )
+
+
 def check_related(meta: dict, report: Report) -> None:
     """4.1.5: [meta].related, the pattern a source assumes and what it is about."""
     related = meta.get("related")
@@ -412,6 +485,7 @@ def check_related(meta: dict, report: Report) -> None:
         )
 
     patterns = 0
+    keys: set[str] = set()
     for index, entry in enumerate(related):
         where = f"meta.related[{index}]"
         if not isinstance(entry, dict):
@@ -434,6 +508,26 @@ def check_related(meta: dict, report: Report) -> None:
                 f"so may be a card or variant reference: {target!r}",
             )
             continue
+
+        key = entry.get("key")
+        if key is not None:
+            if rel != "about":
+                report.warn(
+                    "4.1.5",
+                    where,
+                    f"[{where}] carries a key, which only an about relation takes, and "
+                    f"an application ignores it",
+                )
+            elif not (isinstance(key, str) and grammar.is_custom_name(key)):
+                report.error(
+                    "4.1.5", where, f"[{where}].key is not a well-formed custom name: {key!r}"
+                )
+            elif key in keys:
+                report.error(
+                    "4.1.5", where, f"[{where}].key {key!r} is carried by an earlier about row"
+                )
+            else:
+                keys.add(key)
 
         target_type = target.split("/")[1]
         if rel == "pattern":
@@ -558,7 +652,7 @@ def check_field_types(
             report.error(spec, f"{name}.{key}", f"[{name}].{key} must be an Array of Table")
 
 
-def check_group(groups: dict, report: Report) -> None:
+def check_group(groups: dict, bound: frozenset[str], report: Report) -> None:
     for key, value in groups.items():
         if "/" in key:
             if not grammar.is_qualified_id(key, allow_fragment=True):
@@ -569,7 +663,7 @@ def check_group(groups: dict, report: Report) -> None:
                     f"qualified identifier",
                 )
             else:
-                check_target(f'group."{key}"', value, False, report)
+                check_target(f'group."{key}"', value, False, bound, report)
             continue
 
         if key not in registry.BUILTIN_FAMILIES:
@@ -581,7 +675,7 @@ def check_group(groups: dict, report: Report) -> None:
             continue
 
         if key == "all":
-            check_target("group.all", value, False, report)
+            check_target("group.all", value, False, bound, report)
             continue
 
         if not isinstance(value, dict):
@@ -608,7 +702,7 @@ def check_group(groups: dict, report: Report) -> None:
                 report.warn(
                     "4.5", where, f"[{where}] declares no cards slot and names no cards"
                 )
-            check_target(where, body, key == "custom", report)
+            check_target(where, body, key == "custom", bound, report)
 
 
 def check_app(apps: dict, report: Report) -> None:
@@ -656,6 +750,7 @@ def check(path: Path, explicit: bool = True) -> tuple[Report, bool]:
         return report, True
 
     check_meta(meta, report)
+    bound = bound_keys(meta)
 
     for name in registry.LEGACY_TOP_LEVEL_TABLES:
         if name in doc:
@@ -671,13 +766,13 @@ def check(path: Path, explicit: bool = True) -> tuple[Report, bool]:
     if isinstance(cards, dict):
         for key, value in cards.items():
             check_card_key(key, report)
-            check_target(f'card."{key}"', value, False, report)
+            check_target(f'card."{key}"', value, False, bound, report)
     else:
         report.error("", "card", "[card] is not a table")
 
     groups = doc.get("group") or {}
     if isinstance(groups, dict):
-        check_group(groups, report)
+        check_group(groups, bound, report)
     else:
         report.error("", "group", "[group] is not a table")
 

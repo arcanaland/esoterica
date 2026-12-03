@@ -1,4 +1,4 @@
-"""McElroy's keywords: the first is lowercased and nothing else changes (TASK-071)"""
+"""McElroy's keywords: the first is lowercased and nothing else changes"""
 
 from __future__ import annotations
 

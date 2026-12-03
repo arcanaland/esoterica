@@ -9,7 +9,7 @@ printing = 1922
 publisher = "William Rider & Son"
 
 [license]
-spdx = "CC0-1.0 AND LicenseRef-PublicDomain"
+spdx = "CC0-1.0 AND CC-PDM-1.0"
 
 [input]
 kind = "vendored"
