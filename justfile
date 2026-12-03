@@ -4,7 +4,7 @@ default:
     @just --list
 
 # Every gate
-check: verify-input build-check coverage validate test lint lint-reuse
+check: verify-input build-check coverage validate test lint lint-slop lint-reuse
 
 # Verify hash of vendored source input
 verify-input:
@@ -39,6 +39,10 @@ lint:
 fmt:
     uv run --frozen ruff format .
     uv run --frozen ruff check --fix .
+
+# References to internal docs
+lint-slop:
+    ./scripts/slop-guard.sh
 
 lint-reuse:
     uvx reuse lint

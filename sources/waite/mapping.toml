@@ -264,7 +264,7 @@ key = "passages.text"
 # Strength's essay says the symbol over the woman's head is the one "we have
 # seen in the card of the Hierophant" (line 495). The deck's picture puts it
 # over the Magician, and sacred-texts reads "Magician". The scan of this
-# printing says Hierophant, so that is what is carried (RFC-017 Need §4, §6).
+# printing says Hierophant, so that is what is carried.
 "Strength, or Fortitude" = "major_arcana.08"
 "The Hermit" = "major_arcana.09"
 "Wheel of Fortune" = "major_arcana.10"

@@ -14,6 +14,8 @@ SPDX-License-Identifier = "CC0-1.0"
 [[annotations]]
 path = [
   "justfile",
+  "lefthook.yml",
+  "scripts/**",
   "sources/*/mapping.toml",
   "sources/*/drops.toml",
   "sources/*/pyproject.toml",
